@@ -49,8 +49,9 @@ scrolling only their own instruction pane.
 
 Use `#section/step` fragments for direct step links. Preserve old control fragments
 through the legacy alias map. Ordinary reading scrolls must not change the active
-step, camera or lesson. The active instruction stays readable below the sticky viewer on small screens,
-without floating labels or a repeated caption below the mockup.
+step, camera or lesson. On portrait phones the viewer scrolls with the page and a
+current instruction appears immediately below it; the complete step list remains
+available for navigation. Automatic step changes do not scroll the reader on phones.
 
 ## Start with a lesson and an action sequence
 

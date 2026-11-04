@@ -26,13 +26,13 @@
       </div>
 
       <div class="transcribe-file-control">
-        <div class="transcribe-file-summary"><button type="button" class="transcribe-file-name" id="transcribe-file-name" title="Open a new audio file">Open audio</button>
+        <div class="transcribe-file-summary"><button type="button" class="transcribe-file-name" id="transcribe-file-name" title="Open an audio or video file">Open audio or video</button>
           <span class="transcribe-restore-status" id="transcribe-restore-status" role="status" aria-live="polite" aria-atomic="true" hidden></span>
         </div>
         <span id="transcribe-config-actions"><button type="button" id="transcribe-config-import" disabled>Load config</button><button type="button" id="transcribe-config-export" disabled>Save config</button></span>
         <input id="transcribe-config-file" type="file" accept=".json,application/json" hidden>
         <span class="transcribe-local-status" id="transcribe-local-status" hidden>Local</span>
-        <input id="transcribe-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" hidden>
+        <input id="transcribe-file" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.m4v,.mov,.webm,.mkv" hidden>
       </div>
 
       <div class="transcribe-navbar-controls">
@@ -206,7 +206,7 @@
         <div id="transcribe-waveform-hover-guide" aria-hidden="true" hidden></div>
         <button type="button" class="transcribe-empty" id="transcribe-empty">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></svg>
-          <strong>Drop an audio file here or click to open</strong>
+          <strong>Drop an audio or video file here or click to open</strong>
           <span>Audio stays on this device.</span>
         </button>
         <div class="transcribe-loading" id="transcribe-loading" role="status" aria-live="polite">

@@ -74,11 +74,16 @@ if(app){
       row.style.setProperty('--step-progress',i<index||complete?'1':'0');
       if(i===index)control.setAttribute('aria-current','step');else control.removeAttribute('aria-current');
     });
+    const currentInstruction=document.querySelector('[data-guide-current-instruction]');
+    currentInstruction.querySelector('[data-guide-current-title]').textContent=rows[index].querySelector('[data-step-title]').textContent;
+    currentInstruction.querySelector('[data-guide-current-detail]').textContent=rows[index].querySelector('p')?.textContent||'';
     const timeline=document.querySelector('[data-guide-timeline]');
     timeline.replaceChildren(...[...rows].map(row=>{const segment=document.createElement('button');segment.type='button';segment.dataset.guideJump=row.dataset.guideStep;segment.setAttribute('aria-label',row.querySelector('[data-guide-jump]').getAttribute('aria-label'));segment.style.setProperty('--step-progress',row.style.getPropertyValue('--step-progress'));return segment;}));
     updateRails();
     history.replaceState({},'',`#${active}/${lessons[active].steps[index].id}`);updateControl();
-    if(follow&&dialog){
+    if(follow&&matchMedia('(max-width: 720px) and (orientation: portrait)').matches){
+      // The current instruction travels with the viewer; never pull a reader back to it.
+    }else if(follow&&dialog){
       const row=rows[index].getBoundingClientRect(),bounds=article.getBoundingClientRect();
       if(row.top<bounds.top||row.bottom>bounds.bottom)article.scrollTop+=row.top-bounds.top;
     }else if(follow){
@@ -225,7 +230,8 @@ if(app){
     if(jump){const index=lessons[active].steps.findIndex(s=>s.id===jump.dataset.guideJump);history.pushState({},'',`#${active}/${jump.dataset.guideJump}`);selectLesson(active,index,{keepCamera:true});return;}
     const link=event.target.closest('[data-guide-lesson]');
     if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();history.pushState({},'',`#${link.dataset.guideLesson}`);selectLesson(link.dataset.guideLesson);article.scrollIntoView({block:'start',behavior:'instant'});
+    event.preventDefault();history.pushState({},'',`#${link.dataset.guideLesson}`);selectLesson(link.dataset.guideLesson);
+    (matchMedia('(max-width: 720px) and (orientation: portrait)').matches?document.querySelector('.guide-layout > .guide-viewer'):article).scrollIntoView({block:'start',behavior:'instant'});
   });
   autoplayControl?.addEventListener('change',()=>{
     const phase=camera.dataset.demoPhase;

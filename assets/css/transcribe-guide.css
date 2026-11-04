@@ -272,6 +272,9 @@ body.transcribe-guide-shell { display: block; margin: 0; overflow: visible; back
 @media(max-width:1100px) {
   .guide-layout .guide-camera { height:max(16px,calc(33dvh - 91px)); }
 }
+@media (max-width: 720px) and (orientation: portrait) {
+  .guide-layout .guide-camera { height: min(58dvh, 150vw); }
+}
 
 /* Keep reading rhythm consistent across paragraph and list explanations. */
 .guide-reference-copy > :is(ul,ol) { max-width:70ch; }

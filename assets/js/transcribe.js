@@ -1628,11 +1628,11 @@
     dragDepth = 0;
     timeline.classList.remove('is-file-drop');
     const files = [...(event.dataTransfer?.files || [])];
-    if (files.length !== 1) { showConfigStatus('Drop one audio or config file at a time.'); return; }
+    if (files.length !== 1) { showConfigStatus('Drop one audio, video, or config file at a time.'); return; }
     const file = files[0];
     if (/\.json$/i.test(file.name) || file.type === 'application/json') await importConfig(file);
-    else if (file.type.startsWith('audio/') || /\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|aif|aiff|webm)$/i.test(file.name)) await loadFile(file);
-    else showConfigStatus('Choose an audio file or a Transcribe JSON config.');
+    else if (/^(audio|video)\//.test(file.type) || /\.(mp3|wav|m4a|aac|flac|ogg|oga|opus|aif|aiff|mp4|m4v|mov|webm|mkv)$/i.test(file.name)) await loadFile(file);
+    else showConfigStatus('Choose an audio or video file, or a Transcribe JSON config.');
   });
 
   async function loadFile(file, restoredConfig = null) {
@@ -1670,7 +1670,7 @@
     state.fileUrl = URL.createObjectURL(file);
     elements.audio.src = state.fileUrl;
     elements.fileName.textContent = file.name;
-    elements.fileName.title = `${file.name} — Open a new audio file`;
+    elements.fileName.title = `${file.name} — Open a new audio or video file`;
     elements.localStatus.textContent = 'Decoding';
     elements.empty.hidden = true;
     beginLoading(loadGeneration, file.name);
@@ -1761,11 +1761,11 @@
       console.error(error);
       showConfigStatus('Not saved · export config');
       elements.localStatus.textContent = 'Error';
-      elements.selectionStatus.textContent = 'This file could not be decoded. Try MP3, WAV, M4A, FLAC, or Ogg audio.';
-      elements.audioFormat.textContent = 'Unsupported or damaged audio';
+      elements.selectionStatus.textContent = 'This file could not be decoded. Try another audio or video format supported by your browser.';
+      elements.audioFormat.textContent = 'Unsupported or damaged media';
       elements.empty.hidden = false;
-      elements.empty.querySelector('strong').textContent = 'Could not open audio';
-      elements.empty.querySelector('span').textContent = 'Try another supported audio file.';
+      elements.empty.querySelector('strong').textContent = 'Could not open file';
+      elements.empty.querySelector('span').textContent = 'Try another audio or video file supported by your browser.';
       setControlsEnabled(false);
     }
   }
