@@ -6,86 +6,93 @@ permalink: /gradecalculatorv2/
 ---
 
 <div class="grade-v2" data-grade-calculator>
-  <div class="grade-v2-hero">
-    <div class="grade-v2-copy">
-      <label for="current-grade">Current grade before the final</label>
-      <div class="grade-v2-entry percent-field">
-        <input type="text" id="current-grade" inputmode="decimal" placeholder="92.5" required aria-describedby="current-grade-message">
-        <span>%</span>
+  <span class="grade-visually-hidden" id="grade-percentage-unit">Enter a percentage.</span>
+  <div class="grade-controls">
+    <div class="grade-inputs">
+      <div class="grade-field">
+        <label for="current-grade">Grade before final</label>
+        <div class="percent-field">
+          <input type="text" id="current-grade" inputmode="decimal" placeholder="e.g. 92.5" required aria-describedby="grade-percentage-unit current-grade-message">
+          <span aria-hidden="true">%</span>
+        </div>
+        <p class="form-message" id="current-grade-message" role="alert"></p>
       </div>
-      <p class="form-message current-grade-message" id="current-grade-message" role="alert"></p>
-      <button type="button" class="mobile-settings-open" id="mobile-settings-open" aria-expanded="false" aria-controls="mobile-settings-panel">
-        <span>Grade settings</span>
-        <svg class="mobile-settings-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path d="M3.5 6 8 10l4.5-4"></path>
-        </svg>
-      </button>
+      <div class="grade-field trial-field" id="trial-field" inert>
+        <label for="example-final-grade">Final exam score</label>
+        <div class="percent-field">
+          <input type="text" id="example-final-grade" inputmode="decimal" placeholder="e.g. 86" aria-describedby="grade-percentage-unit final-score-message">
+          <span aria-hidden="true">%</span>
+        </div>
+        <p class="form-message" id="final-score-message" role="alert"></p>
+      </div>
     </div>
 
-    <div class="settings-card" id="mobile-settings-panel" aria-label="Grade settings">
-      <div class="settings-card-clip">
-      <div class="settings-card-content">
-        <div class="settings-card-head">
-          <span>Grade settings</span>
-          <button type="button" id="rounding-toggle" class="toggle-action" aria-pressed="true">Round final grade: on</button>
-        </div>
+    <button type="button" class="grade-bar" id="trial-toggle" aria-expanded="false" aria-controls="trial-field results-panel example-output">
+      <span id="trial-toggle-label">Try a final score</span>
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="M3 10h13m-5-5 5 5-5 5"></path>
+      </svg>
+    </button>
 
-        <p class="grade-v2-summary" id="settings-summary">
-          Current grade counts for 80%. Final exam counts for 20%. Rounds up within 0.5%.
-        </p>
+    <button type="button" class="grade-bar" id="mobile-settings-open" aria-expanded="false" aria-controls="mobile-settings-panel">
+      <span>Settings</span>
+      <span class="grade-bar-detail">
+        <span id="settings-preview">20% final · Rounding on</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="m5 8 5 5 5-5"></path>
+        </svg>
+      </span>
+    </button>
 
-        <div class="control-stack" aria-label="Calculator controls">
-          <button type="button" class="secondary-action" data-open-dialog="rounding-dialog">Set rounding</button>
-          <button type="button" class="secondary-action grade-scale-action" data-open-dialog="scale-dialog"><span class="scale-label-full">Edit grade scale</span><span class="scale-label-compact">Scale</span></button>
-          <button type="button" class="secondary-action" data-open-dialog="weight-dialog">Set final weight</button>
+    <div class="grade-settings" id="mobile-settings-panel" hidden inert>
+      <div class="grade-settings-content">
+        <p id="settings-summary">Current grade counts for 80%. Final exam counts for 20%. Rounds up letter grades within 0.5%.</p>
+        <div class="control-stack">
+          <button type="button" id="rounding-toggle" aria-pressed="true">Rounding: on</button>
+          <button type="button" data-open-dialog="rounding-dialog">Set rounding</button>
+          <button type="button" data-open-dialog="scale-dialog">Edit grade scale</button>
+          <button type="button" data-open-dialog="weight-dialog">Set final weight</button>
         </div>
-      </div>
       </div>
     </div>
   </div>
 
-  <section id="results-panel" class="results-panel" hidden>
-    <div class="targets-panel">
-    <div class="results-heading">
-      <h2>Scores needed on the final</h2>
+  <p class="grade-empty-message" id="grade-start-message">Enter your grade to see the final score needed for each letter grade.</p>
+  <span class="grade-visually-hidden" id="grade-table-status" role="status" aria-atomic="true"></span>
+  <section id="results-panel" aria-label="Scores needed on the final" hidden>
+    <div class="grade-table-heading" aria-hidden="true">
+      <span>Grade</span><span>Final score needed</span>
     </div>
-
-    <div class="target-table-wrap">
+    <span class="grade-visually-hidden" id="grade-table-help">Scroll to see all letter grades.</span>
+    <div class="grade-table-scroll" tabindex="0" role="region" aria-label="Grade score table" aria-describedby="grade-table-help">
       <table class="target-table">
+        <caption class="grade-visually-hidden">Final scores needed by letter grade</caption>
         <thead>
           <tr>
             <th scope="col">Grade</th>
-            <th scope="col">Score needed</th>
+            <th scope="col">Final score needed</th>
           </tr>
         </thead>
         <tbody id="target-results"></tbody>
       </table>
     </div>
-    </div>
-
-    <div class="example-panel">
-      <div class="example-field">
-        <label for="example-final-grade">Try a final exam score</label>
-        <div class="example-entry percent-field">
-          <input type="number" id="example-final-grade" min="0" max="100" step="0.01" inputmode="decimal" placeholder="86">
-          <span>%</span>
-        </div>
-      </div>
-      <output id="example-output" aria-live="polite">
-        <span class="example-result-grid">
-          <span><strong>Projected grade</strong><b>—</b></span>
-          <span><strong>Letter grade</strong><b>—</b></span>
-        </span>
-      </output>
-    </div>
   </section>
 
+  <output id="example-output" aria-live="polite" hidden>
+    <span class="grade-readout">
+      <span>Projected semester grade</span><strong id="projected-percent">—</strong>
+    </span>
+    <span class="grade-readout">
+      <span>Projected letter grade</span><strong id="projected-letter">—</strong>
+    </span>
+    <span class="grade-empty-message" id="example-message"></span>
+  </output>
 </div>
 
-<dialog class="grade-dialog" id="rounding-dialog">
-  <form method="dialog" class="dialog-panel">
+<dialog class="grade-dialog" id="rounding-dialog" aria-labelledby="rounding-title">
+  <form method="dialog" class="dialog-panel" novalidate>
     <div class="dialog-heading">
-      <h2>Rounding</h2>
+      <h2 id="rounding-title">Rounding</h2>
       <button type="button" class="icon-close" data-close-dialog aria-label="Close rounding settings"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"></path></svg></button>
     </div>
     <label for="rounding-window">Round up when your semester grade is within</label>
@@ -93,35 +100,35 @@ permalink: /gradecalculatorv2/
       <input type="number" id="rounding-window" min="0" max="10" step="0.01" value="0.5" aria-describedby="rounding-help rounding-message">
       <span>%</span>
     </div>
-    <p class="dialog-help" id="rounding-help">Example: with a 0.5% window, 92.5% becomes 93%.</p>
+    <p class="dialog-help" id="rounding-help">Rounding applies to the letter grade. For example, with a 0.5% window and a 93% cutoff, 92.5% earns an A.</p>
     <p class="form-message" id="rounding-message" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="ghost-action" id="reset-rounding">Use 0.5%</button>
-      <button type="button" class="primary-action" id="save-rounding">Save rounding</button>
+      <button type="submit" class="primary-action" id="save-rounding">Save rounding</button>
     </div>
   </form>
 </dialog>
 
-<dialog class="grade-dialog" id="scale-dialog">
-  <form method="dialog" class="dialog-panel wide-dialog">
+<dialog class="grade-dialog" id="scale-dialog" aria-labelledby="scale-title">
+  <form method="dialog" class="dialog-panel" novalidate>
     <div class="dialog-heading">
-      <h2>Grade scale</h2>
+      <h2 id="scale-title">Grade scale</h2>
       <button type="button" class="icon-close" data-close-dialog aria-label="Close grade scale settings"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"></path></svg></button>
     </div>
-    <p class="dialog-help">Set the lowest semester percentage needed for each letter grade.</p>
+    <p class="dialog-help" id="scale-help">Set the lowest semester percentage needed for each letter grade. F is the fallback grade and starts at 0%.</p>
     <div class="scale-grid" id="scale-editor"></div>
     <p class="form-message" id="scale-message" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="ghost-action" id="reset-scale">Use default scale</button>
-      <button type="button" class="primary-action" id="save-scale">Save grade scale</button>
+      <button type="submit" class="primary-action" id="save-scale">Save grade scale</button>
     </div>
   </form>
 </dialog>
 
-<dialog class="grade-dialog" id="weight-dialog">
-  <form method="dialog" class="dialog-panel">
+<dialog class="grade-dialog" id="weight-dialog" aria-labelledby="weight-title">
+  <form method="dialog" class="dialog-panel" novalidate>
     <div class="dialog-heading">
-      <h2>Final weight</h2>
+      <h2 id="weight-title">Final weight</h2>
       <button type="button" class="icon-close" data-close-dialog aria-label="Close final weight settings"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8"></path></svg></button>
     </div>
     <label for="final-weight">Final exam weight</label>
@@ -133,1034 +140,560 @@ permalink: /gradecalculatorv2/
     <p class="form-message" id="weight-message" role="alert"></p>
     <div class="dialog-actions">
       <button type="button" class="ghost-action" id="reset-weight">Use 20%</button>
-      <button type="button" class="primary-action" id="save-weight">Save final weight</button>
+      <button type="submit" class="primary-action" id="save-weight">Save final weight</button>
     </div>
   </form>
 </dialog>
 
 <style>
   :where(.grade-v2, .grade-dialog) {
-    --gc-surface: var(--site-bg);
-    --gc-surface-strong: var(--site-bg);
-    --gc-field: var(--tool-surface);
-    --gc-off: color-mix(in srgb, var(--site-bg) 88%, var(--site-text));
-    --gc-border: var(--tool-border);
-    --gc-muted: var(--tool-muted);
-    --gc-accent: var(--site-accent);
-    --gc-accent-dark: var(--site-accent-strong);
-    --gc-good: var(--site-good);
-    --gc-bad: var(--site-bad);
-    --gc-warn: var(--site-warn);
-    --gc-accent-wash: color-mix(in srgb, var(--gc-accent) 7%, var(--site-bg));
-    --gc-good-wash: color-mix(in srgb, var(--gc-good) 11%, var(--site-bg));
-    --gc-bad-wash: color-mix(in srgb, var(--gc-bad) 9%, var(--site-bg));
-    --gc-warn-wash: color-mix(in srgb, var(--gc-warn) 10%, var(--site-bg));
-    --gc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --gc-field: var(--site-surface);
+    --gc-border: color-mix(in srgb, var(--site-text) 64%, var(--site-bg));
+    --gc-rule: color-mix(in srgb, var(--site-text) 26%, transparent);
+    font-family: var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-content:has(.grade-v2) .site-main {
+    min-height: calc(100dvh - var(--header-height));
+  }
+
+  .post:has(.grade-v2) {
+    width: min(100%, 45rem);
+    margin-inline: auto;
   }
 
   .grade-v2 {
+    container: grade-calculator / inline-size;
+  }
+
+  .grade-v2 [hidden] {
+    display: none !important;
+  }
+
+  .grade-controls {
+    --gc-column-gap: 0.65rem;
+    --gc-row-gap: 0.45rem;
+    --gc-switch-easing: cubic-bezier(0.16, 1, 0.3, 1);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade-controls,
+  .grade-field {
     display: grid;
-    gap: var(--tool-panel-padding-roomy);
-    max-width: 1180px;
-    font-family: var(--font-body);
   }
 
-  .grade-v2 * {
-    box-sizing: border-box;
+  .grade-field {
+    gap: var(--gc-row-gap);
   }
 
-  .grade-dialog {
-    font-family: var(--font-ui);
+  .grade-controls > .grade-bar {
+    margin-block-start: var(--gc-row-gap);
   }
 
-  .grade-v2-copy,
-  .targets-panel,
-  .example-panel,
-  .dialog-panel {
-    background: var(--gc-surface);
-    border: 1px solid var(--gc-border);
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .grade-v2-hero {
+  .grade-inputs {
     display: grid;
-    grid-template-columns: minmax(17rem, 1.2fr) minmax(20rem, 0.8fr);
-    grid-template-rows: auto;
-    column-gap: clamp(var(--tool-panel-padding), 2vw, 1.2rem);
-    row-gap: 0.5rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+    column-gap: 0;
+    margin-bottom: 0.35rem;
+    transition: grid-template-columns 260ms var(--gc-switch-easing), column-gap 260ms var(--gc-switch-easing);
   }
 
-  .grade-v2-copy {
-    display: grid;
-    gap: var(--tool-gap);
+  .grade-v2.is-trial .grade-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gc-column-gap);
+  }
+
+  .grade-field {
     min-width: 0;
-    padding: var(--tool-panel-padding);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
   }
 
-  .grade-v2-copy label,
-  .example-panel label,
-  .dialog-panel label {
-    display: block;
-    margin-bottom: 0.5rem;
-    color: var(--gc-muted);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: none;
+  .trial-field {
+    overflow: clip;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(0.5rem);
+    transition: opacity 200ms var(--gc-switch-easing), transform 260ms var(--gc-switch-easing), visibility 260ms;
   }
 
-  .grade-v2-copy label {
-    margin: 0;
+  .grade-v2.is-trial .trial-field {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
   }
 
-  .current-grade-message {
-    margin: 0;
-    font-size: 0.92rem;
-    line-height: 1.35;
+  .grade-field > label {
+    white-space: nowrap;
+    color: var(--site-text);
+    font-size: clamp(0.72rem, 2.8vw, 0.86rem);
+    font-weight: 800;
+    letter-spacing: 0.055em;
+    line-height: 1.15;
+    text-transform: uppercase;
   }
 
-  .current-grade-message:empty {
-    display: none;
-  }
-
-  .current-grade-message:not(:empty) {
-    color: var(--gc-bad);
-    font-weight: 700;
-  }
-
-  .grade-v2-entry,
-  .example-entry,
-  .setting-row {
+  .percent-field {
     position: relative;
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
-    background: var(--gc-field);
-    border: 1px solid var(--gc-border);
-    border-radius: 0;
-    overflow: hidden;
   }
 
-  .grade-v2-entry input,
-  .example-entry input,
-  .setting-row input,
-  .scale-grid input {
+  .percent-field input {
+    display: block;
     width: 100%;
     min-width: 0;
-    border: 0;
-    background: transparent;
+    min-height: 2.9rem;
+    padding: 0.4rem 2.15rem 0.4rem 0.75rem;
+    border: 1px solid var(--gc-border);
+    border-radius: 0;
+    background: var(--gc-field);
     color: var(--site-text);
     font: inherit;
-    font-family: var(--font-ui);
-    font-size: 1.5rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-    outline: none;
+    font-size: 1.3rem;
+    font-weight: 750;
+    appearance: textfield;
   }
 
-  :root[data-keyboard-navigation="on"] .grade-v2-entry:focus-within,
-  :root[data-keyboard-navigation="on"] .example-entry:focus-within,
-  :root[data-keyboard-navigation="on"] .setting-row:focus-within {
-    background: var(--gc-accent-wash);
-    border-color: var(--site-accent);
+  .percent-field input::-webkit-inner-spin-button,
+  .percent-field input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
   }
 
-  .grade-v2-entry:has(input[aria-invalid="true"]),
-  .example-entry:has(input[aria-invalid="true"]),
-  .setting-row:has(input[aria-invalid="true"]) {
-    border-color: var(--gc-bad);
-  }
-
-  :root[data-keyboard-navigation="on"] .grade-v2-entry:has(input[aria-invalid="true"]):focus-within,
-  :root[data-keyboard-navigation="on"] .example-entry:has(input[aria-invalid="true"]):focus-within,
-  :root[data-keyboard-navigation="on"] .setting-row:has(input[aria-invalid="true"]):focus-within {
-    border-color: var(--gc-bad);
-  }
-
-  :root[data-keyboard-navigation="on"] .scale-grid input:focus-visible,
-  :root[data-keyboard-navigation="on"] .grade-v2 button:focus-visible,
-  :root[data-keyboard-navigation="on"] .grade-dialog button:focus-visible {
-    border-color: var(--site-accent);
-    outline: 2px solid var(--site-accent);
-    outline-offset: 2px;
-  }
-
-  .grade-v2-entry input,
-  .example-entry input,
-  .setting-row input {
-    padding: 0.5rem 2rem 0.5rem 0.8rem;
-  }
-
-  .grade-v2 input::placeholder,
-  .grade-dialog input::placeholder {
-    color: color-mix(in srgb, var(--gc-muted) 88%, var(--site-text));
+  .percent-field input::placeholder {
+    color: var(--site-muted);
     opacity: 1;
   }
 
-  .grade-v2-entry {
-    min-height: 3rem;
-    container-type: size;
-  }
-
-  .grade-v2-entry input {
-    padding-block: 0.5rem;
-    padding-inline: 0.8rem 3rem;
-    text-align: left;
-    font-size: clamp(1.5rem, calc(80cqh - 0.8rem), 6rem);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    line-height: 1.2;
-  }
-
-  .grade-v2-entry span,
-  .example-entry span,
-  .setting-row span {
+  .percent-field > span {
     position: absolute;
-    right: 0.75rem;
+    inset-inline-end: 0.75rem;
     top: 50%;
     transform: translateY(-50%);
+    color: var(--site-muted);
     pointer-events: none;
-    color: var(--gc-muted);
-    font-weight: 700;
-  }
-
-  .grade-v2-entry span {
-    font-family: var(--font-ui);
   }
 
   .grade-v2 button,
   .grade-dialog button {
-    min-height: var(--tool-control-height);
+    min-height: var(--touch-target);
+    padding: 0.45rem 0.75rem;
     border: 1px solid var(--gc-border);
     border-radius: 0;
-    cursor: pointer;
+    background: var(--gc-field);
+    color: var(--site-text);
     font: inherit;
-    font-family: var(--font-ui);
-    font-size: 0.86rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.1;
-    transition: background-color 0.15s var(--gc-ease-out), border-color 0.15s var(--gc-ease-out), color 0.15s var(--gc-ease-out);
+    font-size: 0.91rem;
+    font-weight: 750;
+    line-height: 1.15;
+    cursor: pointer;
   }
 
-  .grade-v2 button:hover,
-  .grade-dialog button:hover {
-    border-color: color-mix(in srgb, currentColor 52%, transparent);
+  .grade-v2 .grade-bar,
+  .grade-bar-detail {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
   }
 
-  .mobile-settings-open {
-    display: none;
+  .grade-v2 .grade-bar {
+    justify-content: space-between;
+    text-align: start;
+    font-size: 1rem;
   }
 
-  .scale-label-compact {
-    display: none;
+  .grade-bar-detail {
+    min-width: 0;
+    color: var(--site-muted);
+    font-size: clamp(0.72rem, 3.1vw, 0.95rem);
+    font-weight: 600;
+    text-align: end;
   }
 
-  .primary-action {
-    background: var(--gc-accent);
-    border-color: var(--gc-accent);
-    color: #fff;
-    padding: 0.55rem 0.9rem;
+  .grade-bar svg,
+  .grade-dialog .icon-close svg {
+    flex: none;
+    display: block;
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
   }
 
-  .primary-action:hover {
-    background: color-mix(in srgb, var(--gc-accent) 88%, white);
-    border-color: #fff;
+  .grade-v2.is-trial #trial-toggle svg,
+  #mobile-settings-open[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  #mobile-settings-open svg {
+    transition: transform 200ms var(--gc-switch-easing);
+  }
+
+  .grade-settings[data-moving] {
+    overflow: clip;
+  }
+
+  .grade-settings-content {
+    display: grid;
+    gap: 0.65rem;
+    padding: calc(0.75rem + var(--gc-row-gap)) 0 0.75rem;
+    border-bottom: 1px solid var(--gc-rule);
+  }
+
+  #settings-summary {
+    margin: 0;
+    color: var(--site-muted);
+    font-size: 0.9rem;
+    line-height: 1.35;
   }
 
   .control-stack {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--tool-gap);
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
   }
 
-  .settings-card {
-    grid-column: 2;
-    grid-row: 1;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 0.65rem;
-    align-self: start;
-    min-height: 0;
-    min-width: 0;
+  .grade-v2 #rounding-toggle[aria-pressed="true"] {
+    border-color: var(--site-accent);
+  }
+
+  .grade-v2 .form-message,
+  .grade-dialog .form-message {
     margin: 0;
-    padding: var(--tool-panel-padding);
-    background: var(--gc-surface-strong);
-    border: 1px solid var(--gc-border);
-  }
-
-  .settings-card-clip,
-  .settings-card-content {
-    display: contents;
-  }
-
-  .settings-card-head {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .settings-card-head span {
-    color: var(--gc-muted);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: none;
-  }
-
-  .ghost-action,
-  .toggle-action,
-  .secondary-action {
-    background: var(--gc-field);
-    color: var(--site-text);
-    padding: 0.55rem 0.75rem;
-  }
-
-  .ghost-action:hover,
-  .toggle-action:hover,
-  .secondary-action:hover {
-    background: color-mix(in srgb, var(--site-bg) 86%, var(--site-text));
-    border-color: color-mix(in srgb, var(--gc-border) 70%, var(--site-text));
-  }
-
-  .control-stack .secondary-action {
-    min-height: 2.5rem;
-    min-width: 0;
-    padding: 0.5rem 0.62rem;
-    border-radius: 0;
-    color: var(--site-text);
+    color: var(--site-bad);
     font-size: 0.86rem;
-    font-weight: 700;
-    white-space: normal;
+    line-height: 1.3;
   }
 
-  .toggle-action {
-    width: auto;
-    min-height: var(--tool-control-height);
-    min-width: 0;
-    padding: 0.45rem 0.7rem;
-    border-radius: 0;
-    background: var(--gc-off);
-    font-size: 0.86rem;
-    font-weight: 700;
-    white-space: normal;
-  }
-
-  .toggle-action[aria-pressed="true"] {
-    background: var(--gc-good-wash);
-    border-color: var(--gc-good);
-    color: var(--site-text);
-  }
-
-  .toggle-action[aria-pressed="true"]:hover {
-    background: color-mix(in srgb, var(--gc-good) 17%, var(--site-bg));
-    border-color: var(--gc-good);
-    color: var(--site-text);
-  }
-
-  .grade-v2-summary {
-    margin: 0;
-    align-self: center;
-    color: var(--gc-muted);
-    font-size: 0.92rem;
-    line-height: 1.45;
-    text-align: left;
-  }
-
-  .results-panel {
-    display: grid;
-    gap: var(--tool-panel-padding);
-  }
-
-  .targets-panel {
-    display: grid;
-    gap: var(--tool-panel-padding);
-    min-width: 0;
-    padding: var(--tool-panel-padding);
-  }
-
-  .results-panel[hidden] {
+  :is(.grade-v2, .grade-dialog) .form-message:empty {
     display: none;
   }
 
-  .results-panel.is-updating .target-table tbody tr {
-    animation: grade-row-in 0.26s var(--gc-ease-out) both;
-    animation-delay: var(--gc-row-delay, 0ms);
+  :is(.grade-v2, .grade-dialog) input[aria-invalid="true"] {
+    border-color: var(--site-bad);
   }
 
-  .results-heading {
+  @media (hover: hover) {
+    .grade-v2 button:not(.lifting-row):hover,
+    .grade-dialog button:hover {
+      border-color: var(--site-text);
+    }
+  }
+
+  :root[data-keyboard-navigation="on"] :is(.grade-v2, .grade-dialog) :is(input, button, .grade-table-scroll):focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 2px;
+  }
+
+  #results-panel,
+  #example-output {
+    margin-top: clamp(0.85rem, 2.75dvh, 1.5rem);
+  }
+
+  .grade-table-heading {
     display: flex;
-    gap: 0.75rem;
-    align-items: center;
     justify-content: space-between;
-    margin: 0;
+    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 0.25rem;
+    border-bottom: 1px solid var(--gc-rule);
+    color: var(--site-muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
-  .target-table-wrap {
-    width: 100%;
-    overflow-x: auto;
+  @property --gc-row-height {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 44px;
   }
 
-  .grade-v2 .target-table {
+  .grade-table-scroll {
+    --gc-row-height: 44px;
+    height: calc(var(--gc-row-height) * var(--gc-window-rows, 8));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+
+  .grade-table-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .grade-table-scroll[data-page-overflow] {
+    overscroll-behavior-y: auto;
+  }
+
+  .post-content .target-table {
     width: 100%;
-    min-width: 100%;
     margin: 0;
     border: 0;
-    border-collapse: collapse;
-    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
     background: transparent;
+    line-height: 1.15;
   }
 
-  .target-table th,
-  .target-table td {
-    padding: 0.78rem 0.9rem;
-    border-bottom: 1px solid var(--gc-border);
-    text-align: left;
-    font-variant-numeric: tabular-nums;
+  .target-table thead,
+  .grade-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .target-table tbody tr {
-    background: transparent;
+    scroll-snap-align: start;
   }
 
-  .target-table tbody tr:nth-child(even) {
-    background: color-mix(in srgb, var(--gc-surface-strong) 64%, transparent);
-  }
-
-  .target-table tbody tr:has(.score-needed.guaranteed) {
-    background: var(--gc-good-wash);
-  }
-
-  .target-table tbody tr:has(.score-needed.impossible) {
-    background: var(--gc-bad-wash);
-  }
-
-  .target-table tbody tr:has(.score-needed.reachable) {
-    background: var(--gc-warn-wash);
-  }
-
-  .target-table th {
-    color: var(--gc-muted);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  .target-table th:first-child,
-  .target-table td:first-child {
-    width: 4.5rem;
-  }
-
-  .target-table th:last-child,
-  .target-table td:last-child {
-    text-align: left;
-  }
-
-  .target-table tr:last-child td {
-    border-bottom: 0;
-  }
-
-  .letter-chip {
+  .target-table tbody .scoreboard-value {
     display: inline-block;
-    font-weight: 700;
+    transform: translateY(var(--gc-edge-offset, 0px));
   }
 
-  .score-needed {
-    font-weight: 700;
-  }
-
-  .score-needed.guaranteed {
-    color: var(--gc-good);
-  }
-
-  .score-needed.impossible {
-    color: var(--gc-bad);
-  }
-
-  .score-needed.reachable {
-    color: color-mix(in srgb, var(--gc-warn) 82%, var(--site-text));
-  }
-
-  .example-panel {
-    display: grid;
-    grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
-    gap: var(--tool-section-gap) clamp(1rem, 3vw, 2.5rem);
-    align-items: start;
-    margin-top: 0;
-    padding: var(--tool-panel-padding);
-    border: 1px solid var(--gc-border);
-    background: var(--gc-surface-strong);
-    box-shadow: none;
-  }
-
-  .example-field {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
-  }
-
-  .example-panel label,
-  .example-result-grid strong {
-    margin: 0;
-    color: var(--gc-muted);
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: none;
-  }
-
-  .example-entry {
-    min-height: 3rem;
-  }
-
-  .example-panel output {
-    display: grid;
-    align-content: start;
-    gap: 0.5rem;
-    min-width: 0;
-    padding: var(--tool-section-gap) 0 0;
-    border-top: 1px solid var(--gc-border);
-    color: var(--gc-muted);
-    font-size: 0.92rem;
-    line-height: 1.45;
-  }
-
-  .example-panel output[data-result="true"] {
+  .post-content .target-table tbody tr > :is(th, td) {
+    height: var(--gc-row-height);
+    padding: 0 0.25rem;
+    border-bottom: 1px solid var(--gc-rule);
+    background: transparent;
     color: var(--site-text);
+    text-align: start;
+    font-size: clamp(1.05rem, 2.9vw, 1.35rem);
+    font-weight: 750;
+    letter-spacing: 0;
   }
 
-  .example-panel output.is-updating {
-    animation: grade-readout-in 0.22s var(--gc-ease-out) both;
+  .post-content .target-table tr > :last-child {
+    padding-inline-end: 0.4rem;
+    text-align: end;
   }
 
-  .example-result-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--tool-gap);
+  .post-content .target-table :is([data-status="impossible"], [data-status="guaranteed"], [data-status="guaranteed-higher"]) td {
+    font-size: clamp(0.96rem, 2.65vw, 1.15rem);
   }
 
-  .example-result-grid span {
-    min-width: 0;
+  .post-content .target-table [data-status="impossible"] td {
+    color: var(--site-bad);
   }
 
-  .example-result-grid strong {
+  .post-content .target-table [data-status="guaranteed"] td {
+    color: var(--site-good);
+  }
+
+  .post-content .target-table [data-status="guaranteed-higher"] td {
+    color: var(--site-muted);
+  }
+
+  #example-output {
     display: block;
   }
 
-  .example-result-grid b {
-    display: flex;
-    align-items: center;
-    min-height: 3rem;
-    margin-top: 0.5rem;
-    font-family: var(--font-ui);
-    font-size: 1.5rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0;
-    line-height: 1.05;
-  }
-
-  .example-message {
-    color: var(--gc-bad);
-    font-size: 0.82rem;
-    line-height: 1.4;
-  }
-
-  .grade-dialog {
-    width: min(92vw, 460px);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--site-text);
-  }
-
-  .grade-dialog[open] {
-    animation: grade-dialog-in 0.24s var(--gc-ease-out) both;
-  }
-
-  #scale-dialog {
-    width: min(92vw, 640px);
-  }
-
-  .grade-dialog::backdrop {
-    background: color-mix(in srgb, black 45%, transparent);
-  }
-
-  .grade-dialog[open]::backdrop {
-    animation: grade-backdrop-in 0.2s linear both;
-  }
-
-  .dialog-panel {
-    display: grid;
-    gap: 0.85rem;
-    width: 100%;
-    padding: 1.25rem;
-    box-sizing: border-box;
-  }
-
-  #scale-dialog .dialog-panel {
-    max-block-size: calc(100dvh - 2rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .wide-dialog {
-    width: min(92vw, 620px);
-  }
-
-  .dialog-heading {
+  .grade-readout {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.6rem 0.75rem;
+    line-height: 1.2;
   }
 
-  .icon-close {
-    width: 2.2rem;
+  .grade-readout + .grade-readout {
+    border-top: 1px solid var(--gc-rule);
+  }
+
+  .grade-readout > span {
+    font-weight: 700;
+  }
+
+  .grade-readout strong {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .grade-v2 .grade-empty-message {
+    display: block;
+    margin: 0;
+    padding: 0.75rem 0;
+    color: var(--site-muted);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .grade-v2 #example-message {
+    padding-inline: 0.75rem;
+  }
+
+  .grade-v2 .grade-empty-message:empty {
+    display: none;
+  }
+
+  .grade-dialog {
+    width: min(92vw, 30rem);
+    max-height: calc(100dvh - 2rem);
     padding: 0;
-    background: transparent;
-    color: var(--gc-muted);
-  }
-
-  .icon-close:hover {
-    background: var(--gc-surface-strong);
+    border: 1px solid var(--gc-border);
+    background: var(--site-bg);
     color: var(--site-text);
   }
 
-  .icon-close svg {
-    display: block;
-    width: 1rem;
-    height: 1rem;
-    margin: auto;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: square;
+  .grade-dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
   }
 
-  .dialog-help,
-  .form-message {
+  .dialog-panel {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  #scale-dialog .dialog-panel {
+    display: flex;
+    flex-direction: column;
+    max-block-size: calc(100dvh - 2rem - 2px);
+  }
+
+  .dialog-heading,
+  .dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .post-content .dialog-heading h2 {
     margin: 0;
-    color: var(--gc-muted);
-    font-size: 0.92rem;
+    font: 800 1.15rem/1.2 var(--font-ui);
+    text-transform: none;
   }
 
-  .form-message {
-    min-height: 1.25rem;
-    color: var(--gc-bad);
+  .grade-dialog .icon-close {
+    display: grid;
+    place-items: center;
+    width: var(--touch-target);
+    padding: 0;
+  }
+
+  .post-content .dialog-help {
+    margin: 0;
+    color: var(--site-muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
   }
 
   .dialog-actions {
-    display: flex;
     justify-content: flex-end;
-    padding-top: 0.1rem;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .grade-dialog .primary-action {
+    border-color: var(--site-accent);
+    background: var(--site-accent);
+    color: var(--site-accent-ink);
   }
 
   .scale-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.7rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    gap: var(--tool-gap);
+    min-block-size: min(8rem, 32dvh);
+    padding: 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
   .scale-field {
-    position: relative;
     display: grid;
-    gap: 0.3rem;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--tool-gap);
   }
 
   .scale-field label {
-    margin: 0;
-    color: var(--gc-muted);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: none;
+    color: var(--site-muted);
+    font-size: 0.86rem;
+    font-weight: 750;
   }
 
-  .scale-field input {
-    min-height: 3rem;
-    padding: 0.5rem 1.85rem 0.5rem 0.8rem;
-    border: 1px solid var(--gc-border);
-    border-radius: 0;
-    background: var(--gc-field);
-  }
-
-  .scale-field span {
-    position: absolute;
-    right: 0.65rem;
-    bottom: 0.75rem;
-    color: var(--gc-muted);
-    font-weight: 700;
-    pointer-events: none;
-  }
-
-  .grade-v2-copy label,
-  .settings-card-head > span,
-  .results-heading h2,
-  .example-field label,
-  .dialog-heading h2 {
-    margin: 0;
-    color: var(--site-text);
-    font-family: var(--font-ui);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1.2;
-    text-transform: none;
-  }
-
-  @media (min-width: 861px) {
-    .grade-v2 {
-      width: 100%;
-      max-width: none;
-    }
-
-    .grade-v2-copy {
-      align-self: stretch;
-      grid-template-rows: auto minmax(3rem, 1fr);
-      min-height: 0;
-    }
-
-    .settings-card {
-      align-self: stretch;
-    }
-
-    .grade-v2-entry input {
-      position: absolute;
-      inset: 0;
-      height: 100%;
-      line-height: 1;
-    }
-
-    .grade-v2-entry span {
-      font-size: 1.5rem;
-    }
-
-    .results-panel {
-      grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
-      align-items: start;
-      column-gap: clamp(var(--tool-panel-padding), 2vw, 1.2rem);
-    }
-
-    .targets-panel {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .example-panel {
-      grid-column: 2;
-      grid-row: 1;
+  @container grade-calculator (inline-size < 15rem) {
+    .grade-inputs,
+    .grade-v2.is-trial .grade-inputs {
       grid-template-columns: minmax(0, 1fr);
-      min-width: 0;
-    }
-  }
-
-  @media (max-width: 860px) {
-    .grade-v2 {
-        --gc-mobile-gap: 0.6rem;
+      row-gap: var(--gc-column-gap);
+      transition: none;
     }
 
-    .grade-v2-hero {
-      grid-template-columns: 1fr;
-      grid-template-rows: none;
-      grid-auto-rows: min-content;
-      align-content: start;
-      gap: 0;
+    .trial-field[inert] {
+      display: none;
     }
 
-    .grade-v2-copy {
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      align-self: start;
-      align-items: start;
-      gap: var(--tool-gap);
-      padding: var(--tool-panel-padding);
-      min-height: auto;
-    }
-
-    .grade-v2-copy label {
-      grid-column: auto;
-      grid-row: auto;
-      display: block;
-      margin-bottom: 0;
-      min-width: 0;
+    .grade-field > label {
       white-space: normal;
     }
 
-    .grade-v2-entry {
-      grid-column: auto;
-      grid-row: auto;
-      min-height: 3rem;
+    .grade-v2 .grade-bar,
+    .grade-readout {
+      flex-wrap: wrap;
     }
 
-    .grade-v2 .mobile-settings-open {
-      display: flex;
-      position: relative;
-      z-index: 1;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-height: 2.5rem;
-      margin-top: 0;
-      padding: 0.55rem 0.7rem;
-      background: var(--gc-field);
-      color: var(--site-text);
-      font-size: 0.86rem;
-      text-align: left;
+    .grade-readout {
+      row-gap: 0.25rem;
     }
 
-    .grade-v2 .mobile-settings-open[aria-expanded="true"] {
-      background: var(--gc-surface-strong);
-    }
-
-    .mobile-settings-chevron {
-      width: 0.9rem;
-      height: 0.9rem;
-      flex: 0 0 auto;
-      fill: none;
-      stroke: currentColor;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
-      stroke-width: 1.75;
-      transition: transform 0.2s var(--gc-ease-out);
-    }
-
-    .mobile-settings-open[aria-expanded="true"] .mobile-settings-chevron {
-      transform: rotate(180deg);
-    }
-
-    .settings-card {
-      grid-column: auto;
-      grid-row: auto;
-      display: grid;
-      grid-template-rows: 0fr;
-      overflow: clip;
-      gap: 0;
-      padding: 0;
-      border: 0;
-      margin: 0;
-      background: transparent;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(-0.35rem);
-      visibility: hidden;
-      transition:
-        grid-template-rows 0.22s cubic-bezier(0.4, 0, 1, 1),
-        opacity 0.14s ease-in,
-        transform 0.18s cubic-bezier(0.4, 0, 1, 1),
-        visibility 0s linear 0.22s;
-    }
-
-    .settings-card.is-open {
-      grid-template-rows: 1fr;
-      margin-top: -1px;
-      pointer-events: auto;
-      opacity: 1;
-      transform: translateY(0);
-      visibility: visible;
-      transition:
-        grid-template-rows 0.28s var(--gc-ease-out),
-        opacity 0.2s var(--gc-ease-out),
-        transform 0.22s var(--gc-ease-out),
-        visibility 0s;
-    }
-
-    .settings-card-clip {
-      display: block;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .settings-card-content {
-      display: grid;
-      gap: 0.5rem;
-      padding: var(--tool-panel-padding);
-      border: 1px solid var(--gc-border);
-      border-top: 0;
-      background: var(--gc-surface-strong);
-    }
-
-    .settings-card-head {
-      display: block;
-      order: 2;
-    }
-
-    .settings-card-head > span {
-      display: none;
-    }
-
-    .settings-card .toggle-action {
-      width: 100%;
-      min-height: 2.5rem;
-    }
-
-    .grade-v2-summary {
-      order: 1;
-      font-size: 0.82rem;
-      line-height: 1.4;
-    }
-
-    .settings-card .control-stack {
-      order: 3;
-    }
-
-    .example-panel {
-      grid-template-columns: 1fr;
-    }
-
-    .example-panel output {
-      width: 100%;
-    }
-
-    .scale-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 420px) {
-    .grade-v2 {
-      gap: 0.75rem;
-      --gc-mobile-gap: 0.55rem;
-    }
-
-    .results-panel {
-      gap: 0.65rem;
+    .grade-bar > svg,
+    .grade-readout strong {
+      margin-inline-start: auto;
     }
 
     .control-stack {
-      grid-template-columns: 1fr;
-      gap: var(--gc-mobile-gap);
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .scale-label-full {
-      display: inline;
+    .grade-field > label,
+    .grade-bar > span,
+    .grade-bar-detail,
+    .grade-readout > span {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
-
-    .scale-label-compact {
-      display: none;
-    }
-
-    .control-stack .secondary-action {
-      min-height: var(--touch-target);
-    }
-
-    .secondary-action {
-      padding-inline: 0.45rem;
-    }
-
-    .toggle-action {
-      padding-inline: 0.45rem;
-    }
-
-    .grade-v2-summary {
-      font-size: 0.78rem;
-    }
-
-    .target-table th,
-    .target-table td {
-      padding: 0.58rem 0.6rem;
-    }
-
-    .example-panel {
-      gap: var(--tool-gap);
-    }
-
   }
 
-  @media (hover: none), (pointer: coarse) {
-    .grade-v2 button,
-    .grade-dialog button {
-      min-height: var(--touch-target);
+  @media (min-width: 50rem) {
+    .grade-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gc-column-gap);
     }
 
-    .grade-dialog .icon-close {
-      min-width: var(--touch-target);
+    .grade-inputs,
+    .grade-settings {
+      grid-column: 1 / -1;
     }
 
-    .grade-v2 button:hover,
-    .grade-dialog button:hover {
-      border-color: var(--gc-border);
+    .control-stack {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .primary-action:hover {
-      background: var(--gc-accent);
-      border-color: var(--gc-accent);
-    }
-
-    .ghost-action:hover,
-    .secondary-action:hover,
-    .mobile-settings-open:hover {
-      background: var(--gc-field);
-      border-color: var(--gc-border);
-    }
-
-    .toggle-action:hover {
-      background: var(--gc-off);
-      border-color: var(--gc-border);
-    }
-
-    .toggle-action[aria-pressed="true"]:hover {
-      background: var(--gc-good-wash);
-      border-color: var(--gc-good);
-    }
-
-    .icon-close:hover {
-      background: transparent;
-      color: var(--gc-muted);
+    #results-panel,
+    #example-output {
+      margin-top: 1rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .grade-v2 *,
-    .grade-dialog * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      transition-delay: 0ms !important;
-    }
-  }
-
-  @keyframes grade-row-in {
-    from {
-      opacity: 0;
-      transform: translateX(-0.4rem);
-    }
-  }
-
-  @keyframes grade-readout-in {
-    from {
-      opacity: 0.45;
-      transform: translateY(0.25rem);
-    }
-  }
-
-  @keyframes grade-dialog-in {
-    from {
-      opacity: 0;
-      transform: translateY(0.55rem);
-    }
-  }
-
-  @keyframes grade-backdrop-in {
-    from {
-      opacity: 0;
+    .grade-inputs,
+    .trial-field,
+    #mobile-settings-open svg {
+      transition: none;
     }
   }
 </style>
+
 
 <script>
   (() => {
@@ -1181,6 +714,7 @@ permalink: /gradecalculatorv2/
     ];
     const maxCurrentGrade = 150;
     const maxFinalScore = 100;
+    const fallbackGradeIndex = defaultScale.length - 1;
     const storageKey = 'finals-grade-calculator-v1';
 
     const state = {
@@ -1192,13 +726,25 @@ permalink: /gradecalculatorv2/
       finalScore: null
     };
 
+    const calculator = document.querySelector('[data-grade-calculator]');
+    const controls = calculator.querySelector('.grade-controls');
+    const tableScroll = calculator.querySelector('.grade-table-scroll');
+    const trialToggle = document.getElementById('trial-toggle');
+    const trialField = document.getElementById('trial-field');
     const currentInput = document.getElementById('current-grade');
     const roundingToggle = document.getElementById('rounding-toggle');
     const settingsSummary = document.getElementById('settings-summary');
+    const settingsPreview = document.getElementById('settings-preview');
     const resultsPanel = document.getElementById('results-panel');
     const targetResults = document.getElementById('target-results');
+    const tableStatus = document.getElementById('grade-table-status');
+    const startMessage = document.getElementById('grade-start-message');
     const exampleInput = document.getElementById('example-final-grade');
     const exampleOutput = document.getElementById('example-output');
+    const projectedPercent = document.getElementById('projected-percent');
+    const projectedLetter = document.getElementById('projected-letter');
+    const finalScoreMessage = document.getElementById('final-score-message');
+    const exampleMessage = document.getElementById('example-message');
     const scaleEditor = document.getElementById('scale-editor');
     const scaleMessage = document.getElementById('scale-message');
     const roundingWindowInput = document.getElementById('rounding-window');
@@ -1209,9 +755,38 @@ permalink: /gradecalculatorv2/
     const weightMessage = document.getElementById('weight-message');
     const mobileSettingsButton = document.getElementById('mobile-settings-open');
     const mobileSettingsPanel = document.getElementById('mobile-settings-panel');
+    const settingsContent = mobileSettingsPanel.querySelector('.grade-settings-content');
     const mobileSettingsMedia = window.matchMedia('(max-width: 860px)');
+    const desktopLayout = window.matchMedia('(min-width: 50rem)');
     const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const animationTimers = new WeakMap();
+    const scoreboardAnimations = new WeakMap();
+    const movingTableRows = [];
+    let trialMode = false;
+    let settingsOpen = false;
+    let settingsAnimation;
+    let settingsTableAnimation;
+    let tableOffset = null;
+    let openingRow = 0;
+    let tableResult;
+    let announcedTableKey;
+    let gradeInputTimer;
+    let currentGradeInvalid = false;
+    let finalScoreInvalid = false;
+
+    const rows = defaultScale.map(({ name }) => {
+      const row = targetResults.insertRow();
+      const label = document.createElement('th');
+      label.scope = 'row';
+      row.append(label);
+      const score = row.insertCell();
+      for (const cell of [label, score]) {
+        const value = document.createElement('span');
+        value.className = 'scoreboard-value';
+        cell.append(value);
+      }
+      label.firstElementChild.textContent = name;
+      return row;
+    });
     const savedDialogs = new WeakSet();
     const dialogActions = {
       'rounding-dialog': 'rounding',
@@ -1237,8 +812,12 @@ permalink: /gradecalculatorv2/
 
         if (Array.isArray(saved.scale) && saved.scale.length === defaultScale.length &&
             saved.scale.every((grade, index) => grade && grade.name === defaultScale[index].name &&
-              isStoredNumber(grade.low, 100) && (index === 0 || grade.low <= saved.scale[index - 1].low))) {
-          state.scale = saved.scale.map((grade, index) => ({ name: defaultScale[index].name, low: grade.low }));
+              (index === fallbackGradeIndex || (isStoredNumber(grade.low, 100) &&
+                (index === 0 || grade.low <= saved.scale[index - 1].low))))) {
+          state.scale = saved.scale.map((grade, index) => ({
+            name: defaultScale[index].name,
+            low: index === fallbackGradeIndex ? 0 : grade.low
+          }));
         }
       } catch {
         // Defaults remain available when storage is blocked or saved data is unreadable.
@@ -1256,16 +835,6 @@ permalink: /gradecalculatorv2/
       }
     }
 
-    function replayAnimation(element, className, duration) {
-      if (reducedMotionMedia.matches) return;
-
-      window.clearTimeout(animationTimers.get(element));
-      element.classList.remove(className);
-      void element.offsetWidth;
-      element.classList.add(className);
-      animationTimers.set(element, window.setTimeout(() => element.classList.remove(className), duration));
-    }
-
     function formatNumber(value) {
       return Number(value.toFixed(2)).toString();
     }
@@ -1274,155 +843,258 @@ permalink: /gradecalculatorv2/
       return state.roundingEnabled ? low - state.roundingWindow : low;
     }
 
-    function neededFinal(currentGrade, targetGrade) {
+    function projectedGrade(current, final) {
       const finalRatio = state.finalWeight / 100;
-      const semesterRatio = 1 - finalRatio;
-
-      if (finalRatio === 0) {
-        return currentGrade >= targetGrade ? 0 : Infinity;
-      }
-
-      return (targetGrade - currentGrade * semesterRatio) / finalRatio;
+      return current * (1 - finalRatio) + final * finalRatio;
     }
 
-    function gradeForTotal(totalGrade) {
-      const match = state.scale.find((grade) => totalGrade >= activeTarget(grade.low));
-      return match ? match.name : state.scale[state.scale.length - 1].name;
+    function meetsTarget(total, target) {
+      const tolerance = 4 * Number.EPSILON * Math.max(Math.abs(total), Math.abs(target));
+      return total + tolerance >= target;
+    }
+
+    function neededFinal(current, target) {
+      if (meetsTarget(projectedGrade(current, 0), target)) return 0;
+      if (!meetsTarget(projectedGrade(current, maxFinalScore), target)) return Infinity;
+
+      // Search the hundredth-point scores using the same cutoff comparison as trial mode.
+      let low = 1;
+      let high = maxFinalScore * 100;
+      while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        if (meetsTarget(projectedGrade(current, middle / 100), target)) high = middle;
+        else low = middle + 1;
+      }
+      return low / 100;
+    }
+
+    function gradeIndex(total) {
+      const match = state.scale.findIndex(({ low }) => meetsTarget(total, activeTarget(low)));
+      return match < 0 ? fallbackGradeIndex : match;
+    }
+
+    function formatProjectedGrade(total, index) {
+      // Keep the displayed percentage on the same side of the cutoff as the exact result.
+      for (let decimals = 2; decimals <= 10; decimals += 1) {
+        const shown = Number(total.toFixed(decimals));
+        if (gradeIndex(shown) === index) return String(shown);
+      }
+      return String(total);
     }
 
     function updateSummary() {
       const semesterWeight = 100 - state.finalWeight;
-      settingsSummary.textContent = `Current grade counts for ${formatNumber(semesterWeight)}%. Final exam counts for ${formatNumber(state.finalWeight)}%. ${state.roundingEnabled ? `Rounds up within ${formatNumber(state.roundingWindow)}%.` : 'Rounding is off.'}`;
-      roundingToggle.textContent = state.roundingEnabled ? 'Round final grade: on' : 'Round final grade: off';
+      const customScale = state.scale.some((grade, index) => grade.low !== defaultScale[index].low);
+      settingsSummary.textContent = `Current grade counts for ${formatNumber(semesterWeight)}%. Final exam counts for ${formatNumber(state.finalWeight)}%. ${state.roundingEnabled ? `Rounds up letter grades within ${formatNumber(state.roundingWindow)}%.` : 'Rounding is off.'}${customScale ? ' Using a custom grade scale.' : ''}`;
+      settingsPreview.textContent = `${formatNumber(state.finalWeight)}% final · Rounding ${state.roundingEnabled ? 'on' : 'off'}${customScale ? ' · Custom scale' : ''}`;
+      roundingToggle.textContent = `Rounding: ${state.roundingEnabled ? 'on' : 'off'}`;
       roundingToggle.setAttribute('aria-pressed', String(state.roundingEnabled));
-      weightHelp.textContent = `Your current grade counts for ${formatNumber(semesterWeight)}% of the semester grade.`;
     }
 
-    function statusForNeeded(score) {
-      if (score <= 0) return 'guaranteed';
-      if (score > maxFinalScore || !Number.isFinite(score)) return 'impossible';
-      return 'reachable';
+    function getTableLayout(tableTop) {
+      const available = Math.floor(window.innerHeight - tableTop - 12);
+      const textHeights = Array.from(targetResults.querySelectorAll('.scoreboard-value'),
+        value => value.getBoundingClientRect().height);
+      const minimumRowHeight = Math.max(28, Math.ceil(Math.max(...textHeights) + 1));
+      const preferredRowHeight = Math.max(44, minimumRowHeight);
+      const visibleRows = Math.min(rows.length, Math.max(8, Math.floor(available / preferredRowHeight)));
+      const rowHeight = Math.max(minimumRowHeight, Math.min(52, Math.floor(available / visibleRows)));
+      return { rowHeight, visibleRows, pageOverflow: rowHeight * visibleRows > available + 12 };
     }
 
-    function labelForNeeded(score) {
-      const status = statusForNeeded(score);
-
-      if (status === 'guaranteed') return 'Already met';
-      if (status === 'impossible') return Number.isFinite(score) ? 'Needs >100%' : 'Not reachable';
-      return `${formatNumber(Math.max(score, 0))}%`;
+    function fitTable() {
+      if (resultsPanel.hidden || settingsAnimation) return;
+      const tableTop = tableScroll.getBoundingClientRect().top + window.scrollY;
+      const { rowHeight, visibleRows, pageOverflow } = getTableLayout(tableTop);
+      tableScroll.toggleAttribute('data-page-overflow', pageOverflow);
+      if (tableScroll.style.getPropertyValue('--gc-row-height') === `${rowHeight}px` &&
+          tableScroll.style.getPropertyValue('--gc-window-rows') === String(visibleRows)) return;
+      tableScroll.style.setProperty('--gc-row-height', `${rowHeight}px`);
+      tableScroll.style.setProperty('--gc-window-rows', visibleRows);
+      clearTableScrollMotion();
     }
 
-    function setExampleMessage(message) {
-      exampleOutput.removeAttribute('data-result');
-      exampleOutput.innerHTML = `
-        <span class="example-result-grid">
-          <span><strong>Projected grade</strong><b>—</b></span>
-          <span><strong>Letter grade</strong><b>—</b></span>
-        </span>
-      `;
-      if (message) {
-        const help = document.createElement('span');
-        help.className = 'example-message';
-        help.textContent = message;
-        exampleOutput.append(help);
+    function clearTableScrollMotion() {
+      for (const row of movingTableRows) row.style.removeProperty('--gc-edge-offset');
+      movingTableRows.length = 0;
+    }
+
+    function updateTableScrollMotion() {
+      if (resultsPanel.hidden || settingsAnimation || reducedMotionMedia.matches || document.hidden) {
+        clearTableScrollMotion();
+        return;
+      }
+
+      const rowHeight = rows[0].offsetHeight;
+      const scrollTop = Math.max(0, tableScroll.scrollTop);
+      const first = Math.floor(scrollTop / rowHeight);
+      const clipped = scrollTop - first * rowHeight;
+      const visibleRows = Math.round(tableScroll.clientHeight / rowHeight);
+      clearTableScrollMotion();
+
+      // As a row becomes fully visible its text reaches its resting position.
+      // A 1px tolerance allows for fractional scroll positions at browser zoom levels.
+      if (clipped <= 1 || rowHeight - clipped <= 1) return;
+      const fraction = clipped / rowHeight;
+      for (const [row, offset] of [[rows[first], -5 * fraction], [rows[first + visibleRows], 5 * (1 - fraction)]]) {
+        if (!row) continue;
+        row.style.setProperty('--gc-edge-offset', `${offset}px`);
+        movingTableRows.push(row);
       }
     }
 
-    function setExampleResult(totalGrade, letterGrade) {
-      exampleOutput.setAttribute('data-result', 'true');
-      exampleOutput.innerHTML = `
-        <span class="example-result-grid">
-          <span>
-            <strong>Projected grade</strong>
-            <b>${formatNumber(totalGrade)}%</b>
-          </span>
-          <span>
-            <strong>Letter grade</strong>
-            <b>${letterGrade}</b>
-          </span>
-        </span>
-      `;
-      replayAnimation(exampleOutput, 'is-updating', 250);
+    function positionTable(animate) {
+      fitTable();
+      const top = (tableOffset ?? openingRow) * rows[0].getBoundingClientRect().height;
+      const smooth = animate && !reducedMotionMedia.matches;
+      tableScroll.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' });
+      if (!smooth) clearTableScrollMotion();
     }
 
-    function renderResults() {
-      if (state.currentGrade === null) {
-        targetResults.innerHTML = '';
-        resultsPanel.hidden = true;
+    function updateTableStatus() {
+      startMessage.hidden = trialMode || state.currentGrade !== null || currentGradeInvalid;
+      if (resultsPanel.hidden) {
+        if (announcedTableKey !== undefined) tableStatus.textContent = '';
+        announcedTableKey = undefined;
+        return;
+      }
+      if (tableResult.key === announcedTableKey) return;
+      announcedTableKey = tableResult.key;
+      tableStatus.replaceChildren(document.createTextNode(tableResult.message));
+    }
+
+    function renderResults(animate = false) {
+      const hasGrade = state.currentGrade !== null && !currentGradeInvalid;
+      const wasVisible = !resultsPanel.hidden;
+      resultsPanel.hidden = !hasGrade || trialMode;
+      if (resultsPanel.hidden) cancelTableMotion();
+
+      if (hasGrade) {
+        const scores = state.scale.map(({ low }, index) => (
+          index === fallbackGradeIndex ? 0 : neededFinal(state.currentGrade, activeTarget(low))
+        ));
+        const firstPossible = scores.findIndex(Number.isFinite);
+        const highestGuaranteed = scores.indexOf(0);
+        const minimumGrade = state.scale[highestGuaranteed].name;
+        tableResult = {
+          key: [state.currentGrade, ...scores].join(','),
+          message: `Final score targets updated for ${state.currentGrade}% before the final. Guaranteed grade: ${minimumGrade}.`
+        };
+
+        scores.forEach((score, index) => {
+          const row = rows[index];
+          const value = row.cells[1].firstElementChild;
+          if (index > highestGuaranteed) {
+            row.dataset.status = 'guaranteed-higher';
+            value.textContent = `At least ${minimumGrade}`;
+            return;
+          }
+          row.dataset.status = score === 0 ? 'guaranteed' : Number.isFinite(score) ? 'reachable' : 'impossible';
+          value.textContent = score === 0 ? 'Guaranteed' : Number.isFinite(score)
+            ? `${formatNumber(score)}%`
+            : 'Impossible';
+        });
+
+        openingRow = Math.max(0, firstPossible - 1);
+        tableOffset = null;
+        if (!trialMode) {
+          positionTable(animate && wasVisible);
+          if (animate && !wasVisible) {
+            animateScoreboard(resultsPanel, 'translateX(-8px)', 0.8, 220);
+          }
+        }
+      }
+
+      updateTableStatus();
+      if (trialMode) updateExample(animate);
+    }
+
+    function animateScoreboard(element, transform, opacity, duration = 180) {
+      if (reducedMotionMedia.matches || document.hidden || !element.animate) return;
+      scoreboardAnimations.get(element)?.cancel();
+      const animation = element.animate([
+        { transform, opacity },
+        { transform: 'none', opacity: 1 }
+      ], { duration, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      scoreboardAnimations.set(element, animation);
+    }
+
+    function updateTrialLetter(letter, animate) {
+      const previous = projectedLetter.textContent;
+      if (previous === letter) return;
+
+      projectedLetter.textContent = letter;
+      scoreboardAnimations.get(projectedLetter)?.cancel();
+      if (!animate || exampleOutput.hidden || previous === '—' || letter === '—') return;
+
+      const previousIndex = state.scale.findIndex(grade => grade.name === previous);
+      const nextIndex = state.scale.findIndex(grade => grade.name === letter);
+      const offset = nextIndex < previousIndex ? 8 : -8;
+      animateScoreboard(projectedLetter, `translateY(${offset}px)`, 0.65);
+    }
+
+    function updateExample(animate = false) {
+      const hadResult = exampleOutput.hasAttribute('data-result');
+      const hasResult = state.currentGrade !== null && !currentGradeInvalid && state.finalScore !== null && !finalScoreInvalid;
+      if (hasResult) {
+        exampleOutput.setAttribute('data-result', 'true');
+        const total = projectedGrade(state.currentGrade, state.finalScore);
+        const index = gradeIndex(total);
+        projectedPercent.textContent = `${formatProjectedGrade(total, index)}%`;
+        updateTrialLetter(state.scale[index].name, animate);
+        if (animate && !hadResult) {
+          animateScoreboard(projectedPercent, 'translateY(5px)', 0.75);
+          animateScoreboard(projectedLetter, 'translateY(5px)', 0.75);
+        }
+      } else {
+        exampleOutput.removeAttribute('data-result');
+        projectedPercent.textContent = '—';
+        scoreboardAnimations.get(projectedPercent)?.cancel();
+        updateTrialLetter('—', false);
+      }
+      if (currentGradeInvalid || finalScoreInvalid || hasResult) {
+        exampleMessage.textContent = '';
+      } else if (state.currentGrade === null) {
+        exampleMessage.textContent = 'Enter your grade before the final to see a projection.';
+      } else {
+        exampleMessage.textContent = 'Enter a final exam score to see your projected grade.';
+      }
+    }
+
+    function cancelTableMotion() {
+      scoreboardAnimations.get(resultsPanel)?.cancel();
+      clearTableScrollMotion();
+    }
+
+    function cancelTrialMotion() {
+      for (const element of [exampleOutput, projectedPercent, projectedLetter]) {
+        scoreboardAnimations.get(element)?.cancel();
+      }
+    }
+
+    function setTrialMode(enabled) {
+      applyGradeInputs(false);
+      if (enabled && !resultsPanel.hidden) {
+        tableOffset = tableScroll.scrollTop / rows[0].getBoundingClientRect().height;
+      }
+      if (enabled) cancelTableMotion();
+      else cancelTrialMotion();
+      trialMode = enabled;
+      calculator.classList.toggle('is-trial', enabled);
+      trialField.inert = !enabled;
+      trialToggle.setAttribute('aria-expanded', String(enabled));
+      document.getElementById('trial-toggle-label').textContent = enabled ? 'Back to grade table' : 'Try a final score';
+      exampleOutput.hidden = !enabled;
+      resultsPanel.hidden = enabled || state.currentGrade === null || currentGradeInvalid;
+      updateTableStatus();
+
+      if (enabled) {
         updateExample();
-        return;
+        animateScoreboard(exampleOutput, 'translateX(12px)', 0.76, 260);
+      } else if (!resultsPanel.hidden) {
+        positionTable(false);
+        animateScoreboard(resultsPanel, 'translateX(-12px)', 0.76, 260);
       }
-
-      targetResults.innerHTML = '';
-
-      let lowestImpossibleRow = null;
-
-      let visibleRowIndex = 0;
-
-      for (const grade of state.scale) {
-        const target = activeTarget(grade.low);
-        const needed = neededFinal(state.currentGrade, target);
-        const status = statusForNeeded(needed);
-        const row = document.createElement('tr');
-
-        row.innerHTML = `
-          <td><span class="letter-chip">${grade.name}</span></td>
-          <td><span class="score-needed ${status}">${labelForNeeded(needed)}</span></td>
-        `;
-
-        if (status === 'impossible') {
-          lowestImpossibleRow = row;
-          continue;
-        }
-
-        if (lowestImpossibleRow) {
-          lowestImpossibleRow.style.setProperty('--gc-row-delay', `${Math.min(visibleRowIndex, 6) * 35}ms`);
-          targetResults.appendChild(lowestImpossibleRow);
-          lowestImpossibleRow = null;
-          visibleRowIndex += 1;
-        }
-
-        row.style.setProperty('--gc-row-delay', `${Math.min(visibleRowIndex, 6) * 35}ms`);
-        targetResults.appendChild(row);
-        visibleRowIndex += 1;
-
-        if (status === 'guaranteed') break;
-      }
-
-      if (lowestImpossibleRow) {
-        lowestImpossibleRow.style.setProperty('--gc-row-delay', `${Math.min(visibleRowIndex, 6) * 35}ms`);
-        targetResults.appendChild(lowestImpossibleRow);
-      }
-
-      resultsPanel.hidden = false;
-      updateExample();
-      replayAnimation(resultsPanel, 'is-updating', 500);
-    }
-
-    function updateExample() {
-      if (state.currentGrade === null) {
-        setExampleMessage('Enter your current grade first.');
-        return;
-      }
-
-      const finalGrade = Number.parseFloat(exampleInput.value);
-
-      if (!Number.isFinite(finalGrade)) {
-        setExampleMessage('');
-        return;
-      }
-
-      if (finalGrade < 0 || finalGrade > maxFinalScore) {
-        setExampleMessage(`Final exam scores must be between 0% and ${maxFinalScore}%.`);
-        return;
-      }
-
-      const finalRatio = state.finalWeight / 100;
-      const semesterRatio = 1 - finalRatio;
-      const total = state.currentGrade * semesterRatio + finalGrade * finalRatio;
-      const letter = gradeForTotal(total);
-
-      setExampleResult(total, letter);
     }
 
     function setFieldError(input, messageElement, message) {
@@ -1431,42 +1103,68 @@ permalink: /gradecalculatorv2/
       messageElement.textContent = message;
     }
 
+    function readGradeInput(input, maximum, label) {
+      const raw = input.value.trim();
+      if (!raw) return { value: null, text: '', error: '' };
+
+      const text = raw.replace(/%$/, '').trim();
+      const decimal = text.replace(',', '.');
+      const value = Number(decimal);
+      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(decimal) || !isStoredNumber(value, maximum)) {
+        return { value: null, error: `Enter a ${label} from 0% to ${maximum}%.` };
+      }
+      return { value, text, error: '' };
+    }
+
     function readCurrentGrade() {
-      const rawValue = currentInput.value.trim();
-
-      if (!rawValue) return { value: null, error: '' };
-
-      const currentGrade = Number(rawValue);
-
-      if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(rawValue) ||
-          !Number.isFinite(currentGrade) || currentGrade < 0 || currentGrade > maxCurrentGrade) {
-        return { value: null, error: `Enter a current grade from 0% to ${maxCurrentGrade}%.` };
-      }
-
-      return { value: currentGrade, error: '' };
+      return readGradeInput(currentInput, maxCurrentGrade, 'current grade');
     }
 
-    function updateFromCurrentGrade() {
-      const result = readCurrentGrade();
-      setFieldError(currentInput, currentGradeMessage, result.error);
-
-      if (!result.error) {
-        state.currentGrade = result.value;
-        saveCalculator();
-      }
-      renderResults();
+    function readFinalScore() {
+      return readGradeInput(exampleInput, maxFinalScore, 'final exam score');
     }
 
-    function buildScaleEditor() {
+    function applyGradeInputs(animate = true) {
+      if (gradeInputTimer === undefined) return;
+      window.clearTimeout(gradeInputTimer);
+      gradeInputTimer = undefined;
+
+      const current = readCurrentGrade();
+      const final = readFinalScore();
+      setFieldError(currentInput, currentGradeMessage, current.error);
+      setFieldError(exampleInput, finalScoreMessage, final.error);
+      const currentValidityChanged = currentGradeInvalid !== Boolean(current.error);
+      currentGradeInvalid = Boolean(current.error);
+      finalScoreInvalid = Boolean(final.error);
+
+      const currentChanged = !current.error && state.currentGrade !== current.value;
+      const finalChanged = !final.error && state.finalScore !== final.value;
+      if (currentChanged) state.currentGrade = current.value;
+      if (finalChanged) state.finalScore = final.value;
+      if (currentChanged || finalChanged) saveCalculator();
+      if (currentChanged || currentValidityChanged) renderResults(animate);
+      else if (trialMode) updateExample(animate);
+    }
+
+    function scheduleGradeInputs() {
+      window.clearTimeout(gradeInputTimer);
+      const delay = desktopLayout.matches ? 200 : 300;
+      gradeInputTimer = window.setTimeout(applyGradeInputs, delay);
+    }
+
+    function buildScaleEditor(scale = state.scale) {
       scaleEditor.innerHTML = '';
 
-      state.scale.forEach((grade, index) => {
+      scale.forEach((grade, index) => {
         const field = document.createElement('div');
         field.className = 'scale-field';
+        const fixed = index === fallbackGradeIndex ? ' readonly aria-describedby="scale-help"' : '';
         field.innerHTML = `
           <label for="scale-${index}">${grade.name}</label>
-          <input type="number" id="scale-${index}" data-scale-index="${index}" min="0" max="100" step="0.01" value="${grade.low}">
-          <span>%</span>
+          <div class="percent-field">
+            <input type="number" id="scale-${index}" data-scale-index="${index}" min="0" max="100" step="0.01" inputmode="decimal" value="${grade.low}"${fixed}>
+            <span aria-hidden="true">%</span>
+          </div>
         `;
         scaleEditor.appendChild(field);
       });
@@ -1476,22 +1174,37 @@ permalink: /gradecalculatorv2/
       const inputs = [...scaleEditor.querySelectorAll('input')];
       const updatedScale = inputs.map((input, index) => ({
         name: state.scale[index].name,
-        low: Number.parseFloat(input.value)
+        low: index === fallbackGradeIndex ? 0 : Number.parseFloat(input.value)
       }));
 
-      const invalid = updatedScale.some((grade) => !Number.isFinite(grade.low) || grade.low < 0 || grade.low > 100);
-
-      if (invalid) {
-        return { error: 'Use percentages from 0 to 100 for every letter grade.' };
+      const invalid = updatedScale.findIndex(grade => !isStoredNumber(grade.low, 100));
+      if (invalid !== -1) {
+        return {
+          input: inputs[invalid],
+          error: `Enter a cutoff from 0% to 100% for ${updatedScale[invalid].name}.`
+        };
       }
 
       for (let index = 1; index < updatedScale.length; index += 1) {
-        if (updatedScale[index].low > updatedScale[index - 1].low) {
-          return { error: 'Each cutoff must be lower than or equal to the grade above it.' };
+        const lower = updatedScale[index];
+        const upper = updatedScale[index - 1];
+        if (lower.low <= upper.low) continue;
+
+        // Point to the upper cutoff if it alone changed and caused this conflict.
+        if (lower.low === state.scale[index].low && upper.low !== state.scale[index - 1].low) {
+          return { input: inputs[index - 1], error: `The ${upper.name} cutoff must be at or above the ${lower.name} cutoff.` };
         }
+        return { input: inputs[index], error: `The ${lower.name} cutoff must be at or below the ${upper.name} cutoff.` };
       }
 
       return { scale: updatedScale };
+    }
+
+    function clearScaleError() {
+      const input = scaleEditor.querySelector('[aria-invalid="true"]');
+      if (!input) return;
+      setFieldError(input, scaleMessage, '');
+      input.removeAttribute('aria-describedby');
     }
 
     function closeDialog(dialog, saved = false) {
@@ -1501,33 +1214,88 @@ permalink: /gradecalculatorv2/
       }
     }
 
-    function setMobileSettingsOpen(isOpen) {
-      const shouldOpen = mobileSettingsMedia.matches && isOpen;
-      const shouldHide = mobileSettingsMedia.matches && !shouldOpen;
-      mobileSettingsPanel.classList.toggle('is-open', shouldOpen);
-      mobileSettingsPanel.toggleAttribute('inert', shouldHide);
-      mobileSettingsPanel.setAttribute('aria-hidden', String(shouldHide));
-      mobileSettingsButton.setAttribute('aria-expanded', String(shouldOpen));
+    function finishSettingsMotion() {
+      const animation = settingsAnimation;
+      settingsAnimation = undefined;
+      mobileSettingsPanel.hidden = !settingsOpen;
+      mobileSettingsPanel.removeAttribute('data-moving');
+      animation?.cancel();
+      fitTable();
+      settingsTableAnimation?.cancel();
+      settingsTableAnimation = undefined;
     }
 
-    function closeMobileSettings() {
-      setMobileSettingsOpen(false);
+    function setSettingsOpen(isOpen) {
+      const from = mobileSettingsPanel.hidden ? 0 : mobileSettingsPanel.getBoundingClientRect().height;
+      const tableRect = resultsPanel.hidden ? null : tableScroll.getBoundingClientRect();
+      const fromRowHeight = tableRect ? getComputedStyle(tableScroll).getPropertyValue('--gc-row-height') : '';
+      const previousSettingsAnimation = settingsAnimation;
+      const previousTableAnimation = settingsTableAnimation;
+      settingsOpen = isOpen;
+      mobileSettingsPanel.inert = !isOpen;
+      mobileSettingsButton.setAttribute('aria-expanded', String(isOpen));
+      if (mobileSettingsMedia.matches) {
+        trackGrade('tool_interaction', isOpen ? 'mobile_settings_opened' : 'mobile_settings_closed');
+      }
+      if (reducedMotionMedia.matches || document.hidden || !mobileSettingsPanel.animate) {
+        finishSettingsMotion();
+        return;
+      }
+
+      mobileSettingsPanel.hidden = false;
+      const to = isOpen ? settingsContent.getBoundingClientRect().height : 0;
+      if (from === to) {
+        finishSettingsMotion();
+        return;
+      }
+      mobileSettingsPanel.setAttribute('data-moving', '');
+      const timing = { duration: isOpen ? 240 : 180, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' };
+      const animation = mobileSettingsPanel.animate([
+        { height: `${from}px` },
+        { height: `${to}px` }
+      ], timing);
+      settingsAnimation = animation;
+      settingsTableAnimation = undefined;
+      if (tableRect) {
+        const tableTop = tableRect.top + window.scrollY + to - from;
+        const { rowHeight, visibleRows } = getTableLayout(tableTop);
+        clearTableScrollMotion();
+        settingsTableAnimation = tableScroll.animate([
+          { height: `${tableRect.height}px`, '--gc-row-height': fromRowHeight.trim() },
+          { height: `${rowHeight * visibleRows}px`, '--gc-row-height': `${rowHeight}px` }
+        ], timing);
+      }
+      previousSettingsAnimation?.cancel();
+      previousTableAnimation?.cancel();
+      animation.onfinish = () => {
+        if (settingsAnimation === animation) finishSettingsMotion();
+      };
     }
 
-    mobileSettingsButton.addEventListener('click', () => {
-      setMobileSettingsOpen(!mobileSettingsPanel.classList.contains('is-open'));
-      trackGrade('tool_interaction', mobileSettingsPanel.classList.contains('is-open') ? 'mobile_settings_opened' : 'mobile_settings_closed');
-    });
+    trialToggle.addEventListener('click', () => setTrialMode(!trialMode));
+    tableScroll.addEventListener('scroll', updateTableScrollMotion, { passive: true });
 
-    mobileSettingsMedia.addEventListener('change', (event) => {
-      if (!event.matches) closeMobileSettings();
-      setMobileSettingsOpen(mobileSettingsPanel.classList.contains('is-open'));
+    reducedMotionMedia.addEventListener('change', (event) => {
+      if (!event.matches) return;
+      cancelTrialMotion();
+      cancelTableMotion();
+      if (settingsAnimation) finishSettingsMotion();
     });
+    window.addEventListener('resize', fitTable);
+    if ('ResizeObserver' in window) {
+      const layoutObserver = new ResizeObserver(fitTable);
+      layoutObserver.observe(controls);
+    }
 
+    mobileSettingsButton.addEventListener('click', () => setSettingsOpen(!settingsOpen));
+    mobileSettingsPanel.addEventListener('focusin', () => {
+      if (settingsAnimation && settingsOpen) finishSettingsMotion();
+    });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && mobileSettingsPanel.classList.contains('is-open')) {
-        closeMobileSettings();
-        trackGrade('tool_interaction', 'mobile_settings_closed');
+      if (event.key === 'Escape' && settingsOpen && !document.querySelector('dialog[open]')) {
+        const returnFocus = mobileSettingsPanel.contains(document.activeElement);
+        setSettingsOpen(false);
+        if (returnFocus) mobileSettingsButton.focus();
       }
     });
 
@@ -1550,7 +1318,7 @@ permalink: /gradecalculatorv2/
         if (dialog.id === 'weight-dialog') {
           setFieldError(finalWeightInput, weightMessage, '');
           finalWeightInput.value = state.finalWeight;
-          updateSummary();
+          updateWeightHelp();
         }
 
         dialog.showModal();
@@ -1580,7 +1348,8 @@ permalink: /gradecalculatorv2/
       renderResults();
     });
 
-    document.getElementById('save-rounding').addEventListener('click', () => {
+    roundingWindowInput.form.addEventListener('submit', (event) => {
+      event.preventDefault();
       const nextWindow = Number.parseFloat(roundingWindowInput.value);
 
       if (!Number.isFinite(nextWindow) || nextWindow < 0 || nextWindow > 10) {
@@ -1594,27 +1363,27 @@ permalink: /gradecalculatorv2/
       state.roundingWindow = nextWindow;
       saveCalculator();
       updateSummary();
-      renderResults();
       trackGrade('tool_complete', 'rounding_saved');
       closeDialog(document.getElementById('rounding-dialog'), true);
+      renderResults();
     });
 
     document.getElementById('reset-rounding').addEventListener('click', () => {
       setFieldError(roundingWindowInput, roundingMessage, '');
-      state.roundingWindow = 0.5;
-      saveCalculator();
-      roundingWindowInput.value = state.roundingWindow;
+      roundingWindowInput.value = roundingWindowInput.defaultValue;
       trackGrade('tool_interaction', 'rounding_reset');
-      updateSummary();
-      renderResults();
     });
 
-    document.getElementById('save-scale').addEventListener('click', () => {
+    scaleEditor.closest('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearScaleError();
       const result = readScaleEditor();
 
       if (result.error) {
-        scaleMessage.textContent = result.error;
+        result.input.setAttribute('aria-describedby', scaleMessage.id);
+        setFieldError(result.input, scaleMessage, result.error);
         trackGrade('tool_error', 'scale_invalid');
+        result.input.focus();
         return;
       }
 
@@ -1622,21 +1391,22 @@ permalink: /gradecalculatorv2/
       saveCalculator();
       window.siteAnalytics?.track('tool_action', 'grade_calculator', 'scale_saved');
       scaleMessage.textContent = '';
-      renderResults();
+      updateSummary();
       trackGrade('tool_complete', 'scale_saved');
       closeDialog(document.getElementById('scale-dialog'), true);
-    });
-
-    document.getElementById('reset-scale').addEventListener('click', () => {
-      state.scale = defaultScale.map((grade) => ({ ...grade }));
-      saveCalculator();
-      trackGrade('tool_interaction', 'scale_reset');
-      scaleMessage.textContent = '';
-      buildScaleEditor();
       renderResults();
     });
 
-    document.getElementById('save-weight').addEventListener('click', () => {
+    scaleEditor.addEventListener('input', clearScaleError);
+
+    document.getElementById('reset-scale').addEventListener('click', () => {
+      trackGrade('tool_interaction', 'scale_reset');
+      scaleMessage.textContent = '';
+      buildScaleEditor(defaultScale);
+    });
+
+    finalWeightInput.form.addEventListener('submit', (event) => {
+      event.preventDefault();
       const nextWeight = Number.parseFloat(finalWeightInput.value);
 
       if (!Number.isFinite(nextWeight) || nextWeight < 0 || nextWeight > 100) {
@@ -1651,64 +1421,58 @@ permalink: /gradecalculatorv2/
       saveCalculator();
       window.siteAnalytics?.track('tool_action', 'grade_calculator', 'weight_saved');
       updateSummary();
-      renderResults();
       trackGrade('tool_complete', 'weight_saved');
       closeDialog(document.getElementById('weight-dialog'), true);
+      renderResults();
     });
 
     document.getElementById('reset-weight').addEventListener('click', () => {
       setFieldError(finalWeightInput, weightMessage, '');
-      state.finalWeight = 20;
-      saveCalculator();
-      finalWeightInput.value = state.finalWeight;
+      finalWeightInput.value = finalWeightInput.defaultValue;
       trackGrade('tool_interaction', 'weight_reset');
-      updateSummary();
-      renderResults();
+      updateWeightHelp();
     });
 
-    finalWeightInput.addEventListener('input', () => {
+    function updateWeightHelp() {
       const nextWeight = Number.parseFloat(finalWeightInput.value);
-      const semesterWeight = Number.isFinite(nextWeight) ? 100 - nextWeight : 80;
+      const semesterWeight = 100 - (Number.isFinite(nextWeight) ? nextWeight : Number(finalWeightInput.defaultValue));
       weightHelp.textContent = `Your current grade counts for ${formatNumber(Math.max(0, Math.min(100, semesterWeight)))}% of the semester grade.`;
-    });
+    }
+
+    finalWeightInput.addEventListener('input', updateWeightHelp);
 
     currentInput.addEventListener('click', () => currentInput.select());
-    currentInput.addEventListener('input', updateFromCurrentGrade);
+    for (const input of [currentInput, exampleInput]) {
+      input.addEventListener('input', scheduleGradeInputs);
+      input.addEventListener('change', () => applyGradeInputs());
+      input.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        if (input.value.trimEnd().endsWith('%')) {
+          const value = input === currentInput ? readCurrentGrade() : readFinalScore();
+          if (!value.error) input.value = value.text;
+        }
+        applyGradeInputs();
+      });
+    }
+    window.addEventListener('pagehide', () => applyGradeInputs(false));
+
     currentInput.addEventListener('change', () => {
       const result = readCurrentGrade();
       if (result.error || currentInput.validity.badInput) trackGrade('tool_error', 'current_grade_invalid');
       else if (result.value !== null) trackGrade('tool_complete', 'calculation');
       else trackGrade('tool_interaction', 'current_grade_cleared');
     });
-    exampleInput.addEventListener('input', () => {
-      const rawValue = exampleInput.value.trim();
-      const score = Number(rawValue);
-      if (!exampleInput.validity.badInput && (!rawValue || isStoredNumber(score, maxFinalScore))) {
-        state.finalScore = rawValue ? score : null;
-        saveCalculator();
-      }
-      updateExample();
-    });
     exampleInput.addEventListener('change', () => {
-      if (exampleInput.validity.badInput) {
-        trackGrade('tool_error', 'final_score_invalid');
-      } else if (!exampleInput.value.trim()) {
-        trackGrade('tool_interaction', 'final_score_cleared');
-      } else {
-        const finalScore = Number(exampleInput.value);
-        if (!Number.isFinite(finalScore) || finalScore < 0 || finalScore > maxFinalScore) {
-          trackGrade('tool_error', 'final_score_invalid');
-        } else {
-          const current = readCurrentGrade();
-          if (!current.error && current.value !== null && !currentInput.validity.badInput) {
-            trackGrade('tool_complete', 'final_score_preview');
-          }
-        }
+      const final = readFinalScore();
+      const current = readCurrentGrade();
+      if (final.error) trackGrade('tool_error', 'final_score_invalid');
+      else if (final.value === null) trackGrade('tool_interaction', 'final_score_cleared');
+      else if (!current.error && current.value !== null && !currentInput.validity.badInput) {
+        trackGrade('tool_complete', 'final_score_preview');
       }
     });
 
     restoreCalculator();
-    setMobileSettingsOpen(false);
     updateSummary();
     renderResults();
   })();

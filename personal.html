@@ -2,9 +2,10 @@
 layout: page
 no_analytics: true
 title: Personal Space
+show_page_title: true
 permalink: /personal/
 extra_css:
-  - /assets/css/personal.css?v=20261025-polish
+  - /assets/css/personal.css?v=20261128-page-header
 ---
 
 <section
@@ -14,10 +15,7 @@ extra_css:
   data-dashboard-url="https://ofrbbmkbbtohocgifwly.functions.supabase.co/personal-dashboard-api"
 >
   <div class="personal-lock" id="personal-lock">
-    <div class="personal-lock-copy">
-      <h1>Personal Space</h1>
-      <a class="personal-home-link" href="{{ "/" | relative_url }}">Return to the home page</a>
-    </div>
+    <a class="personal-home-link" href="{{ "/" | relative_url }}">Return to the home page</a>
 
     <form id="personal-unlock-form" class="personal-form">
       <h2>Login</h2>
@@ -38,10 +36,7 @@ extra_css:
 
   <div class="personal-workspace" id="personal-workspace" hidden>
     <div class="personal-heading">
-      <div>
-        <h2>Personal Space</h2>
-        <p id="personal-dashboard-date"></p>
-      </div>
+      <p id="personal-dashboard-date"></p>
       <button id="personal-lock-button" class="lock-control" type="button" aria-label="Lock Personal Space and return to sign in" title="Lock Personal Space">
         <svg class="lock-control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path class="lock-control-shackle" d="M7 10V6.75a5 5 0 0 1 10 0V10" />
@@ -61,9 +56,9 @@ extra_css:
     <div class="personal-dashboard" aria-label="Personal dashboard">
       <section class="personal-widget personal-widget-todoist" id="personal-todoist-widget" aria-labelledby="personal-todoist-title">
         <div class="personal-widget-head">
-          <h3 id="personal-todoist-title">
+          <h2 id="personal-todoist-title">
             <a href="https://todoist.com/app/today" target="_blank" rel="noopener" aria-label="Open Todoist in a new tab">Todoist</a>
-          </h3>
+          </h2>
           <span id="personal-todoist-count" aria-label="0 tasks today">0</span>
         </div>
         <ol class="personal-task-list" id="personal-todoist-list"></ol>
@@ -71,9 +66,9 @@ extra_css:
 
       <section class="personal-widget personal-widget-calendar" id="personal-calendar-widget" aria-labelledby="personal-calendar-title">
         <div class="personal-widget-head">
-          <h3 id="personal-calendar-title">
+          <h2 id="personal-calendar-title">
             <a href="https://calendar.google.com/calendar/u/0/r/day" target="_blank" rel="noopener" aria-label="Open Calendar in a new tab">Calendar</a>
-          </h3>
+          </h2>
           <span id="personal-calendar-count" aria-label="0 events today">0</span>
         </div>
         <ol class="personal-agenda-list" id="personal-calendar-list"></ol>

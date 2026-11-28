@@ -239,7 +239,7 @@ const fakeTag = `(() => {
     await shared.page.locator('.post-card').first().click();
     await shared.page.locator('.site-footer-privacy a').click();
     assert.deepEqual((await siteCommands(shared.page)).slice(-4), [
-      ['event', 'navigation_click', {destination:'transcribe', placement:'home'}],
+      ['event', 'navigation_click', {destination:'grade_calculator', placement:'home'}],
       ['event', 'navigation_click', {destination:'cta_l_live_art', placement:'home'}],
       ['event', 'navigation_click', {destination:'post', placement:'posts'}],
       ['event', 'navigation_click', {destination:'privacy', placement:'footer'}]
@@ -287,6 +287,7 @@ const fakeTag = `(() => {
       ['event', 'tool_start', {tool_name:'grade_calculator'}],
       ['event', 'tool_complete', {tool_name:'grade_calculator', action:'calculation'}]
     ]);
+    await events.page.locator('#mobile-settings-open').click();
     await events.page.locator('#rounding-toggle').click();
     await events.page.locator('#rounding-toggle').click();
     assert.equal((await eventCommands(events.page)).filter(a => a[1] === 'tool_action').length, 1);
@@ -320,6 +321,7 @@ const fakeTag = `(() => {
     await finals.page.locator('#current-grade').blur();
     expectedGrade.push(['event', 'tool_start', {tool_name:'grade_calculator'}], gradeAction('tool_complete', 'calculation'));
     assert.deepEqual(await gradeEvents(), expectedGrade);
+    await finals.page.locator('#trial-toggle').click();
     for (const score of ['85', '86']) {
       await finals.page.locator('#example-final-grade').fill(score);
       assert.deepEqual(await gradeEvents(), expectedGrade);
@@ -342,6 +344,7 @@ const fakeTag = `(() => {
     await finals.page.locator('#example-final-grade').blur();
     expectedGrade.push(gradeAction('tool_interaction', 'final_score_cleared'));
     assert.deepEqual(await gradeEvents(), expectedGrade);
+    await finals.page.locator('#mobile-settings-open').click();
     for (const state of ['disabled', 'enabled']) {
       await finals.page.locator('#rounding-toggle').click();
       if (state === 'disabled') expectedGrade.push(gradeAction('tool_action', 'rounding_changed'));

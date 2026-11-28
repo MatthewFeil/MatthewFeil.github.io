@@ -100,7 +100,7 @@ The visual language is deliberately crisp and utilitarian. Flat tonal surfaces, 
 The transcription workbench is a scoped **Operate-mode extension** of Signalboard Studio. It stays always dark and arranges the task as four stacked bands: setup controls, recording timeline, pitch analysis, and essential transport. The recording remains central, analysis stays aligned beneath it, and transport stays at hand; this surface is neither a marketing hero nor a panel-heavy DAW clone.
 
 **Key Characteristics:**
-- Oversized, decisive display type paired with practical reading and UI text.
+- Oversized display type for the homepage identity, compact bold titles for interior pages, and practical reading and UI text.
 - Black, white, and gray tonal structure with red reserved for signal moments.
 - Square, bordered components with a calm border-driven interaction response rather than decorative depth.
 - Responsive layouts that become single-column and menu-led on smaller screens.
@@ -143,7 +143,8 @@ Shared tools and Transcribe reuse the site panel and muted-text colors. Workbenc
 ### Hierarchy
 - **Display** (Archivo Black, `clamp(4.4rem, 10vw, 11rem)`, `0.86`): hero identity and large section statements.
 - **Headline** (Archivo Black, `clamp(2.6rem, 8vw, 8rem)`, `0.86`): major homepage and page-section headings.
-- **Title** (Archivo Black, `clamp(2.15rem, 4.8vw, 4.6rem)`, `0.95`): page and app headings.
+- **Article title** (Archivo Black, `clamp(2.15rem, 4.8vw, 4.6rem)`, `0.95`): editorial post headings.
+- **Interior page title** (Archivo Black, `400`, `1.1`): compact page identity for collections, dashboards, and tools. Use the shared page header described below.
 - **Body** (Familjen Grotesk, `1rem`, `1.6`): ordinary reading copy. Post content is constrained to `74ch`.
 - **Label** (Familjen Grotesk, `0.72rem` to `0.86rem`, `700`, `0.07em` to `0.1em`, uppercase): navigation, metadata, controls, and field labels.
 - **Operational Floor** (Familjen Grotesk, `0.72rem`, `800`, `0.06em`, uppercase where categorical): transcription control labels, timeline status, compact analysis text, transport labels, and mobile readouts. Numeric values use tabular figures.
@@ -203,6 +204,21 @@ Inputs and selects use a square, bordered surface and the Familjen Grotesk UI ro
 
 ### Navigation
 The sticky header uses a translucent page-colored surface and a `2px` structural bottom border. Desktop links are compact uppercase labels with a red underline reveal. At `1040px` and below, a touch-sized Menu control reveals the right-aligned navigation stack; dropdowns open through opacity and transform motion without animating layout properties.
+
+### Interior Page Headers
+
+The page title tells visitors where they are and leaves room for the work grid, playlist embeds, sign-in form, or calculator controls to start near the top. Use one semantic `h1` in title case, set in Archivo Black with normal tracking. Use the theme’s red accent (`--site-accent`) for the first letter and its foreground color (`--site-text`) for the rest of the title.
+
+Use `clamp(1.375rem, calc(0.85rem + 2.5vw), 2.25rem)` as the shared size. Keep titles short enough to fit on one line at a 320px viewport with the default font size. Keep natural wrapping available for larger text settings, narrower containers, and future longer names. The longest title in the first group, “Finals Grade Calculator,” measures about 284px at 22px in the bundled Archivo Black font, with 288px available inside the default 320px gutters.
+
+Place the header at the start of the main content, using the existing main-shell top padding. Left-align the title and its rule with the primary content column. Use a `2px` structural bottom rule (`--site-border`), with `0.75rem` above it and `0.75rem` below it. Match the header width to the content column, including when a tool uses a narrower centered column.
+
+#### Using the shared header
+
+- Set `layout: page`, `title`, and `show_page_title: true` in the page front matter. The layout renders `_includes/interior-page-header.html` and the shared styles live in `assets/css/style.scss`. The homepage wordmark, editorial titles, and full-screen app identities use their own treatments.
+- Apply a narrower content width to the wrapper that contains both the header and body. Finals Grade Calculator uses a centered `45rem` column.
+- Place the heading outside any view that switches on sign-in, tab selection, or other state. Personal Space keeps its date and lock control inside the dashboard.
+- Check at 320px, phone, tablet, and desktop widths in light and dark modes. Confirm the one-line default, alignment with the content, and wrapping at 200% zoom. Verify keyboard navigation using the site's opt-in setting.
 
 ### Post Cards
 Post cards pair a compact Article/date metadata row with a display title and Familjen Grotesk summary. They use tonal surface contrast and a strengthened border on hover, while the homepage hero remains reserved for one featured project.

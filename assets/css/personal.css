@@ -55,23 +55,6 @@
   padding: 0;
 }
 
-.personal-lock-copy {
-  display: grid;
-  gap: 1.2rem;
-  max-width: 40rem;
-}
-
-.personal-lock h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.15rem, 4.8vw, 4.6rem);
-  font-weight: 900;
-  letter-spacing: -0.025em;
-  line-height: 0.95;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
 .personal-form {
   position: relative;
   display: grid;
@@ -270,21 +253,8 @@
   margin-bottom: var(--personal-major-gap);
 }
 
-.personal-heading > div {
-  min-width: 0;
-}
-
-.personal-heading h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 4vw, 3.2rem);
-  letter-spacing: 0;
-  line-height: 0.9;
-  margin: 0;
-  text-transform: uppercase;
-}
-
 .personal-heading p {
-  margin: 0.35rem 0 0;
+  margin: 0;
   color: var(--personal-muted);
   font-size: 0.82rem;
   font-weight: 700;
@@ -445,12 +415,12 @@
   gap: 0.75rem;
 }
 
-.personal-widget h3,
-.personal-widget h3 a {
+.personal-widget h2,
+.personal-widget h2 a {
   margin: 0;
 }
 
-.personal-widget h3 {
+.personal-widget h2 {
   min-width: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-display);
@@ -460,18 +430,18 @@
   text-transform: uppercase;
 }
 
-.personal-widget h3 a {
+.personal-widget h2 a {
   color: var(--site-text);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.personal-widget h3 a:visited {
+.personal-widget h2 a:visited {
   color: var(--site-text);
 }
 
-.personal-widget h3 a:hover,
-:root[data-keyboard-navigation="on"] .personal-widget h3 a:focus-visible {
+.personal-widget h2 a:hover,
+:root[data-keyboard-navigation="on"] .personal-widget h2 a:focus-visible {
   color: var(--site-accent);
 }
 
