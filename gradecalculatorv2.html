@@ -63,8 +63,8 @@ permalink: /gradecalculatorv2/
     <div class="grade-table-heading" aria-hidden="true">
       <span>Grade</span><span>Final score needed</span>
     </div>
-    <span class="grade-visually-hidden" id="grade-table-help">Scroll to see all letter grades.</span>
-    <div class="grade-table-scroll" tabindex="0" role="region" aria-label="Grade score table" aria-describedby="grade-table-help">
+    <span class="grade-visually-hidden" id="grade-table-help">Scroll to see more letter grades.</span>
+    <div class="grade-table-scroll" tabindex="0" role="region" aria-label="Grade score table">
       <table class="target-table">
         <caption class="grade-visually-hidden">Final scores needed by letter grade</caption>
         <thead>
@@ -473,7 +473,7 @@ permalink: /gradecalculatorv2/
     text-align: end;
   }
 
-  .post-content .target-table :is([data-status="impossible"], [data-status="guaranteed"], [data-status="guaranteed-higher"]) td {
+  .post-content .target-table :is([data-status="impossible"], [data-status="guaranteed"]) td {
     font-size: clamp(0.96rem, 2.65vw, 1.15rem);
   }
 
@@ -483,10 +483,6 @@ permalink: /gradecalculatorv2/
 
   .post-content .target-table [data-status="guaranteed"] td {
     color: var(--site-good);
-  }
-
-  .post-content .target-table [data-status="guaranteed-higher"] td {
-    color: var(--site-muted);
   }
 
   #example-output {
@@ -893,12 +889,13 @@ permalink: /gradecalculatorv2/
 
     function getTableLayout(tableTop) {
       const available = Math.floor(window.innerHeight - tableTop - 12);
-      const textHeights = Array.from(targetResults.querySelectorAll('.scoreboard-value'),
+      const textHeights = Array.from(targetResults.querySelectorAll('tr:not([hidden]) .scoreboard-value'),
         value => value.getBoundingClientRect().height);
       const minimumRowHeight = Math.max(28, Math.ceil(Math.max(...textHeights) + 1));
       const preferredRowHeight = Math.max(44, minimumRowHeight);
-      const visibleRows = Math.min(rows.length, Math.max(8, Math.floor(available / preferredRowHeight)));
-      const rowHeight = Math.max(minimumRowHeight, Math.min(52, Math.floor(available / visibleRows)));
+      const desiredRows = Math.min(rows.length, Math.max(8, Math.floor(available / preferredRowHeight)));
+      const rowHeight = Math.max(minimumRowHeight, Math.min(52, Math.floor(available / desiredRows)));
+      const visibleRows = Math.min(tableResult.rowCount, desiredRows);
       return { rowHeight, visibleRows, pageOverflow: rowHeight * visibleRows > available + 12 };
     }
 
@@ -907,6 +904,11 @@ permalink: /gradecalculatorv2/
       const tableTop = tableScroll.getBoundingClientRect().top + window.scrollY;
       const { rowHeight, visibleRows, pageOverflow } = getTableLayout(tableTop);
       tableScroll.toggleAttribute('data-page-overflow', pageOverflow);
+      if (visibleRows < tableResult.rowCount) {
+        tableScroll.setAttribute('aria-describedby', 'grade-table-help');
+      } else {
+        tableScroll.removeAttribute('aria-describedby');
+      }
       if (tableScroll.style.getPropertyValue('--gc-row-height') === `${rowHeight}px` &&
           tableScroll.style.getPropertyValue('--gc-window-rows') === String(visibleRows)) return;
       tableScroll.style.setProperty('--gc-row-height', `${rowHeight}px`);
@@ -937,7 +939,7 @@ permalink: /gradecalculatorv2/
       if (clipped <= 1 || rowHeight - clipped <= 1) return;
       const fraction = clipped / rowHeight;
       for (const [row, offset] of [[rows[first], -5 * fraction], [rows[first + visibleRows], 5 * (1 - fraction)]]) {
-        if (!row) continue;
+        if (!row || row.hidden) continue;
         row.style.setProperty('--gc-edge-offset', `${offset}px`);
         movingTableRows.push(row);
       }
@@ -977,18 +979,16 @@ permalink: /gradecalculatorv2/
         const highestGuaranteed = scores.indexOf(0);
         const minimumGrade = state.scale[highestGuaranteed].name;
         tableResult = {
+          rowCount: highestGuaranteed + 1,
           key: [state.currentGrade, ...scores].join(','),
           message: `Final score targets updated for ${state.currentGrade}% before the final. Guaranteed grade: ${minimumGrade}.`
         };
 
         scores.forEach((score, index) => {
           const row = rows[index];
+          row.hidden = index > highestGuaranteed;
+          if (row.hidden) return;
           const value = row.cells[1].firstElementChild;
-          if (index > highestGuaranteed) {
-            row.dataset.status = 'guaranteed-higher';
-            value.textContent = `At least ${minimumGrade}`;
-            return;
-          }
           row.dataset.status = score === 0 ? 'guaranteed' : Number.isFinite(score) ? 'reachable' : 'impossible';
           value.textContent = score === 0 ? 'Guaranteed' : Number.isFinite(score)
             ? `${formatNumber(score)}%`
@@ -997,15 +997,15 @@ permalink: /gradecalculatorv2/
 
         openingRow = Math.max(0, firstPossible - 1);
         tableOffset = null;
-        if (!trialMode) {
-          positionTable(animate && wasVisible);
-          if (animate && !wasVisible) {
-            animateScoreboard(resultsPanel, 'translateX(-8px)', 0.8, 220);
-          }
-        }
       }
 
       updateTableStatus();
+      if (!resultsPanel.hidden) {
+        positionTable(animate && wasVisible);
+        if (animate && !wasVisible) {
+          animateScoreboard(resultsPanel, 'translateX(-8px)', 0.8, 220);
+        }
+      }
       if (trialMode) updateExample(animate);
     }
 
