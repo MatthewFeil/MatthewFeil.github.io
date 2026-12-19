@@ -21,6 +21,7 @@
    * Axis options support `type` (time or linear), label, ticks, domain,
    * grid, formatTick, and formatValue. The y axis also supports includeZero
    * and nice. Time-format callbacks receive millisecond timestamps.
+   * Set margins.left to 'auto' to size the plot to its Y-axis tick labels.
    *
    * Series options support solid/dashed/dotted `lineStyle`, linear/
    * step-before/step-after `curve`, optional area fill, strokeWidth,
@@ -353,6 +354,9 @@
       this.build();
       this.observe();
       this.draw();
+      if (this.config.margins.left === 'auto' && document.fonts?.status === 'loading') {
+        document.fonts.ready.then(() => this.draw());
+      }
     }
 
     build() {
@@ -459,11 +463,9 @@
       const height = Math.max(180, Number(config.height) || 300);
       const margins = { ...config.margins };
       if (width < 480) {
-        margins.left = Math.min(margins.left, 74);
+        if (margins.left !== 'auto') margins.left = Math.min(margins.left, 74);
         margins.right = Math.min(margins.right, 14);
       }
-      const plotWidth = Math.max(1, width - margins.left - margins.right);
-      const plotHeight = Math.max(1, height - margins.top - margins.bottom);
       const xValues = validPoints.map((point) => point.x);
       const yValues = validPoints.map((point) => point.y);
       const configuredXDomain = Array.isArray(config.xAxis.domain)
@@ -475,12 +477,29 @@
         ? { domain: rawYDomain, ticks: ticks(rawYDomain, config.yAxis.ticks) }
         : niceNumericScale(rawYDomain, config.yAxis.ticks);
       const yDomain = yScaleValues.domain;
-      const xScale = scale(xDomain[0], xDomain[1], margins.left, margins.left + plotWidth);
-      const yScale = scale(yDomain[0], yDomain[1], margins.top + plotHeight, margins.top);
-
       this.svg.replaceChildren();
       this.svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
       this.svg.style.height = `${height}px`;
+
+      if (margins.left === 'auto') {
+        const measure = svgElement('text', {
+          class: 'site-graph-tick-label site-graph-y-tick',
+          visibility: 'hidden',
+          'aria-hidden': 'true'
+        });
+        this.svg.append(measure);
+        const labelWidth = yScaleValues.ticks.reduce((widest, value) => {
+          measure.textContent = formatAxisValue(config.yAxis, value, yDomain, 'tick');
+          return Math.max(widest, measure.getComputedTextLength());
+        }, 0);
+        measure.remove();
+        margins.left = Math.ceil(labelWidth) + 15 + (config.yAxis.label ? 24 : 0);
+      }
+
+      const plotWidth = Math.max(1, width - margins.left - margins.right);
+      const plotHeight = Math.max(1, height - margins.top - margins.bottom);
+      const xScale = scale(xDomain[0], xDomain[1], margins.left, margins.left + plotWidth);
+      const yScale = scale(yDomain[0], yDomain[1], margins.top + plotHeight, margins.top);
       this.drawAxes({ width, height, margins, plotWidth, plotHeight, xDomain, yDomain, yTicks: yScaleValues.ticks, xScale, yScale });
       this.drawSeries({ series, xScale, yScale, baseline: margins.top + plotHeight });
       this.setupInteraction({ series, width, height, margins, plotWidth, plotHeight, xDomain, yDomain, xScale, yScale });

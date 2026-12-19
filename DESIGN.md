@@ -46,6 +46,11 @@ typography:
     fontWeight: 800
     lineHeight: 1.2
     letterSpacing: "0.06em"
+  dropdown-option:
+    fontFamily: "Familjen Grotesk, Arial, sans-serif"
+    fontSize: "0.85rem"
+    fontWeight: 800
+    lineHeight: 1.15
 rounded:
   square: "0"
 spacing:
@@ -71,6 +76,20 @@ components:
     textColor: "{colors.text-light}"
     rounded: "{rounded.square}"
     padding: "clamp(0.85rem, 2.2vw, 1.2rem)"
+  dropdown-option:
+    backgroundColor: "{colors.panel-light}"
+    textColor: "{colors.text-light}"
+    typography: "{typography.dropdown-option}"
+    rounded: "{rounded.square}"
+    padding: "0.65rem 0.8rem"
+    height: "2.5rem"
+  dropdown-option-dark:
+    backgroundColor: "{colors.panel-dark}"
+    textColor: "{colors.text-dark}"
+    typography: "{typography.dropdown-option}"
+    rounded: "{rounded.square}"
+    padding: "0.65rem 0.8rem"
+    height: "2.5rem"
   workbench-command:
     backgroundColor: "transparent"
     textColor: "{colors.text-dark}"
@@ -201,6 +220,17 @@ Cards frame repeated posts and dense tool groups, never whole page sections.
 
 ### Inputs / Fields
 Inputs and selects use a square, bordered surface and the Familjen Grotesk UI role. Labels remain uppercase, compact, and visibly separate from the field. Focus styling is disabled by default. In opt-in keyboard-navigation mode, use the shared red outline rather than color alone.
+
+### Dropdown Menus
+
+Expanded single-choice menus use the same flat, square surface across trackers, calculators, and Transcribe. Keep the closed control's existing typography and dimensions, including a small down chevron that reverses while the menu is open.
+
+- Use the compact tool surface (`--tool-surface`), foreground (`--site-text`), and a one-pixel structural perimeter. In Transcribe, inherit its workbench panel, text, border, and accent tokens.
+- Options use uppercase Familjen Grotesk at `0.85rem`, weight `800`, with `0.65rem 0.8rem` padding, subtle one-pixel row separators, and a minimum `2.5rem` height (`2.75rem` on touch-sized layouts).
+- Mark the selected option with a neutral surface highlight and a small Signal Red checkmark aligned to the right. Hover and keyboard selection use neutral tonal emphasis. Visible keyboard focus follows the site-wide opt-in preference.
+- Anchor the menu next to the control with a `4px` gap, allow it to open above when space is limited, and keep the menu within the viewport. Use scrolling for long lists and preserve the selected value, dismissal, and keyboard interaction.
+
+Enable `site_dropdowns: true` in the page's front matter to load `assets/css/site-dropdown.css` and `assets/js/site-dropdown.js`. Use standard single-choice `<select>` elements for form controls so validation, labels, and submission stay native. For a button-based view selector, use `SiteDropdown.setup` with the shared styles. Existing inert Transcribe guide demonstrations retain their recorded geometry.
 
 ### Navigation
 The sticky header uses a translucent page-colored surface and a `2px` structural bottom border. Desktop links are compact uppercase labels with a red underline reveal. At `1040px` and below, a touch-sized Menu control reveals the right-aligned navigation stack; dropdowns open through opacity and transform motion without animating layout properties.

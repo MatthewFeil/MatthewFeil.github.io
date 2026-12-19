@@ -30,6 +30,10 @@
   <link rel="stylesheet" href="{{ stylesheet | relative_url }}">
     {% endfor %}
   {% endif %}
+  {% if page.site_dropdowns %}
+  <link rel="stylesheet" href="{{ "/assets/css/site-dropdown.css?v=20261219" | relative_url }}">
+  <script src="{{ "/assets/js/site-dropdown.js?v=20261219" | relative_url }}" defer></script>
+  {% endif %}
   {% feed_meta %}
   {%- include google-analytics.html -%}
 

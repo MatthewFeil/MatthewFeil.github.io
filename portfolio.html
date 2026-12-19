@@ -4,8 +4,9 @@ no_analytics: true
 title: Stock Portfolio
 show_page_title: true
 permalink: /portfolio/
+site_dropdowns: true
 extra_css:
-  - /assets/css/portfolio.css
+  - /assets/css/portfolio.css?v=20261219-shared-dropdowns
   - /assets/css/tracker-log.css?v=20261026-inline-log
   - /assets/css/site-graph.css
 ---
@@ -23,14 +24,7 @@ extra_css:
       </div>
       <div class="portfolio-toolbar-actions">
         <div class="portfolio-period-control">
-          <select id="performance-period" class="portfolio-select" aria-label="Performance period">
-            <option value="all" selected>All time</option>
-            <option value="year">Last year</option>
-            <option value="quarter">Last quarter</option>
-            <option value="month">Last month</option>
-            <option value="week">Last week</option>
-            <option value="day">Last day</option>
-          </select>
+          <button id="performance-period" class="portfolio-select" type="button">All time</button>
         </div>
         <button id="open-stock-dialog" type="button">Add stock</button>
         <button id="open-log-dialog" type="button">Add log</button>
@@ -63,7 +57,7 @@ extra_css:
       </div>
     </div>
 
-    <section class="portfolio-graph-panel" aria-label="Portfolio value over time">
+    <section class="portfolio-graph-panel" aria-label="Portfolio history">
       <div id="portfolio-graph" class="portfolio-graph" aria-busy="true"></div>
     </section>
 
@@ -155,6 +149,6 @@ extra_css:
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.3/dist/umd/supabase.js" defer></script>
 <script src="{{ "/assets/js/personal-auth.js" | relative_url }}" defer></script>
-<script src="{{ "/assets/js/site-graph.js" | relative_url }}" defer></script>
+<script src="{{ "/assets/js/site-graph.js" | relative_url }}?v=20261219-auto-margin" defer></script>
 <script src="{{ "/assets/js/calculator-dates.js" | relative_url }}?v=20261026-log-dates" defer></script>
-<script src="{{ "/assets/js/portfolio.js" | relative_url }}?v=20261026-log-dates" defer></script>
+<script src="{{ "/assets/js/portfolio.js" | relative_url }}?v=20261219-shared-dropdowns" defer></script>

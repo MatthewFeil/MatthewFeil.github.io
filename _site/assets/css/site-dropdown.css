@@ -1,0 +1,209 @@
+/* Shared flat menus for native selects and select-only buttons. */
+.site-dropdown-menu,
+select {
+  --dropdown-surface: var(--tool-surface);
+  --dropdown-text: var(--site-text);
+  --dropdown-border: var(--tool-border);
+  --dropdown-accent: var(--site-accent-text);
+}
+
+.transcribe-app :is(.site-dropdown-menu, select) {
+  --dropdown-surface: var(--tr-panel);
+  --dropdown-text: var(--tr-text);
+  --dropdown-border: var(--tr-border);
+  --dropdown-accent: var(--tr-accent);
+}
+
+.site-dropdown-trigger::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+
+.site-dropdown-trigger[aria-expanded="true"]::after {
+  transform: translateY(0.1rem) rotate(225deg);
+}
+
+.site-dropdown-menu {
+  position: fixed;
+  inset: auto;
+  z-index: var(--z-dropdown);
+  margin: 0;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--dropdown-text) 42%, transparent);
+  border-radius: 0;
+  background: var(--dropdown-surface);
+  color: var(--dropdown-text);
+  font-family: var(--font-ui);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.site-dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--tool-control-height);
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--dropdown-border);
+  color: var(--dropdown-text);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.site-dropdown-option:last-child {
+  border-bottom: 0;
+}
+
+.site-dropdown-option[data-active="true"],
+.site-dropdown-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--dropdown-surface) 90%, var(--dropdown-text));
+}
+
+.site-dropdown-option[aria-selected="true"]::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.4rem;
+  height: 0.65rem;
+  border-right: 2px solid var(--dropdown-accent);
+  border-bottom: 2px solid var(--dropdown-accent);
+  transform: translateY(-0.12rem) rotate(45deg);
+}
+
+.site-dropdown-option[aria-disabled="true"] {
+  color: var(--site-muted);
+  cursor: default;
+}
+
+:root[data-keyboard-navigation="on"] .site-dropdown-option[data-active="true"] {
+  outline: 2px solid var(--dropdown-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-dropdown-option:not([aria-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--dropdown-surface) 86%, var(--dropdown-text));
+  }
+}
+
+@media (max-width: 760px), (any-pointer: coarse) {
+  .site-dropdown-option {
+    min-height: var(--touch-target);
+  }
+}
+
+/* Keep native form semantics and picker behavior where customizable selects are supported.
+   The guide's inert app mockup retains its recorded control geometry. */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  select:not([multiple]):not([size]):not(.guide-stage select) {
+    appearance: base-select !important;
+    background-image: none !important;
+    padding-inline-end: 0.85rem !important;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .transcribe-app select:not(.guide-stage select) {
+    padding-inline-end: 0.4rem !important;
+    gap: 0.25rem;
+  }
+
+  select:not([multiple]):not([size]):not(.guide-stage select)::picker-icon {
+    content: "";
+    flex: 0 0 auto;
+    align-self: center;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+
+  select:not([multiple]):not([size]):not(.guide-stage select):open::picker-icon {
+    transform: translateY(0.1rem) rotate(225deg);
+  }
+
+  select:not([multiple]):not([size]):not(.guide-stage select)::picker(select) {
+    appearance: base-select;
+    box-sizing: border-box;
+    min-inline-size: max(10.5rem, anchor-size(self-inline));
+    max-inline-size: calc(100vw - 1rem);
+    max-block-size: min(21rem, calc(100dvh - 1rem));
+    margin-block: 4px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--dropdown-text) 42%, transparent);
+    border-radius: 0;
+    background: var(--dropdown-surface);
+    color: var(--dropdown-text);
+    font-family: var(--font-ui);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  select:not([multiple]):not([size]):not(.guide-stage select) option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: var(--tool-control-height);
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid var(--dropdown-border);
+    color: var(--dropdown-text);
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  select:not(.guide-stage select) option:last-child {
+    border-bottom: 0;
+  }
+
+  select:not(.guide-stage select) option:checked {
+    background: color-mix(in srgb, var(--dropdown-surface) 90%, var(--dropdown-text));
+  }
+
+  select:not(.guide-stage select) option::checkmark {
+    content: "";
+    order: 1;
+    flex: 0 0 auto;
+    width: 0.4rem;
+    height: 0.65rem;
+    border-right: 2px solid var(--dropdown-accent);
+    border-bottom: 2px solid var(--dropdown-accent);
+    transform: translateY(-0.12rem) rotate(45deg);
+  }
+
+  select:not(.guide-stage select) option:disabled {
+    color: var(--site-muted);
+    cursor: default;
+  }
+
+  :root[data-keyboard-navigation="on"] select:not(.guide-stage select) option:focus-visible {
+    outline: 2px solid var(--dropdown-accent);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    select:not(.guide-stage select) option:not(:disabled):hover {
+      background: color-mix(in srgb, var(--dropdown-surface) 86%, var(--dropdown-text));
+    }
+  }
+
+  @media (max-width: 760px), (any-pointer: coarse) {
+    select:not(.guide-stage select) option {
+      min-height: var(--touch-target);
+    }
+  }
+}

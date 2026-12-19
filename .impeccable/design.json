@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-06T01:59:47.431100+00:00",
+  "generatedAt": "2026-12-19T17:02:12.865464+00:00",
   "title": "Design System: Matthew Feil",
   "extensions": {
     "colorMeta": {
@@ -336,6 +336,10 @@
       "operational": {
         "displayName": "Workbench Operational Floor",
         "purpose": "Dense transcription controls, timeline status, analysis metadata, and transport labels."
+      },
+      "dropdown-option": {
+        "displayName": "Dropdown Option",
+        "purpose": "Compact uppercase single-choice menu text."
       }
     },
     "shadows": [],
@@ -414,6 +418,14 @@
       "description": "Square entry control used in calculator and tracker forms.",
       "html": "<label class=\"ds-field\">Amount<input class=\"ds-input\" value=\"1000\" inputmode=\"decimal\"></label>",
       "css": ".ds-field { display: grid; gap: 0.35rem; color: var(--site-muted, #626262); font-family: var(--font-ui, 'Familjen Grotesk', Arial, sans-serif); font-size: 0.78rem; font-weight: 800; line-height: 1.1; text-transform: uppercase; } .ds-input { min-height: 2.5rem; border: 1px solid var(--site-soft-border, rgb(10 10 10 / 0.18)); border-radius: 0; padding: 0.5rem 0.65rem; background: var(--tool-surface, #e7e7e7); color: var(--site-text, #0a0a0a); font-family: var(--font-ui, 'Familjen Grotesk', Arial, sans-serif); font-size: 0.95rem; font-weight: 800; text-transform: none; caret-color: var(--site-text, #0a0a0a); } .ds-input[aria-invalid=\"true\"] { border-color: var(--site-bad, #b91c1c); } .ds-input:focus { outline: none; } :root[data-keyboard-navigation=\"on\"] .ds-input:focus-visible, :host-context([data-keyboard-navigation=\"on\"]) .ds-input:focus-visible { outline: 2px solid var(--site-accent, #b90f17); outline-offset: 2px; }"
+    },
+    {
+      "name": "Dropdown Menu",
+      "kind": "input",
+      "refersTo": "dropdown-option",
+      "description": "Flat anchored choice menu with neutral emphasis and a Signal Red selection check.",
+      "html": "<div class=\"ds-dropdown\"><button type=\"button\" class=\"ds-dropdown-trigger\" aria-expanded=\"true\">Portfolio value</button><div class=\"ds-dropdown-menu\" role=\"listbox\" aria-label=\"Portfolio graph view\"><div class=\"ds-dropdown-option\" role=\"option\" aria-selected=\"true\">Portfolio value</div><div class=\"ds-dropdown-option\" role=\"option\" aria-selected=\"false\">Gain/loss</div><div class=\"ds-dropdown-option\" role=\"option\" aria-selected=\"false\">Gain/loss %</div></div></div>",
+      "css": ".ds-dropdown { display: inline-grid; gap: 4px; min-width: 10.5rem; color: var(--site-text, #0a0a0a); font-family: var(--font-ui, Familjen Grotesk, Arial, sans-serif); } .ds-dropdown-trigger { display: flex; justify-content: space-between; align-items: center; min-height: 2.5rem; gap: 0.45rem; padding: 0.5rem 0.85rem 0.5rem 0.65rem; color: inherit; font: inherit; font-weight: 800; border: 1px solid var(--site-soft-border, rgb(10 10 10 / 0.18)); border-radius: 0; background: var(--tool-surface, #e7e7e7); } .ds-dropdown-trigger::after { content: \"\"; width: 0.4rem; height: 0.4rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(0.1rem) rotate(225deg); } .ds-dropdown-menu { border: 1px solid color-mix(in srgb, currentColor 42%, transparent); border-radius: 0; background: var(--tool-surface, #e7e7e7); } .ds-dropdown-option { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.5rem; box-sizing: border-box; padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--site-soft-border, rgb(10 10 10 / 0.18)); font-size: 0.85rem; font-weight: 800; line-height: 1.15; text-transform: uppercase; cursor: pointer; } .ds-dropdown-option:last-child { border-bottom: 0; } .ds-dropdown-option[aria-selected=true] { background: color-mix(in srgb, var(--tool-surface, #e7e7e7) 90%, currentColor); } .ds-dropdown-option[aria-selected=true]::after { content: \"\"; width: 0.4rem; height: 0.65rem; border-right: 2px solid var(--site-accent, #b90f17); border-bottom: 2px solid var(--site-accent, #b90f17); transform: translateY(-0.12rem) rotate(45deg); } @media (hover: hover) and (pointer: fine) { .ds-dropdown-option:hover { background: color-mix(in srgb, var(--tool-surface, #e7e7e7) 86%, currentColor); } } :host-context([data-keyboard-navigation=on]) .ds-dropdown-trigger:focus-visible { outline: 2px solid var(--site-accent, #b90f17); outline-offset: 2px; } @media (max-width: 760px), (any-pointer: coarse) { .ds-dropdown-option { min-height: 2.75rem; } }"
     },
     {
       "name": "Calculator Date Field",

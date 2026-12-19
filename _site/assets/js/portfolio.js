@@ -6,7 +6,8 @@
     stocks: [],
     logs: [],
     quotes: {},
-    performancePeriod: 'all'
+    performancePeriod: 'all',
+    graphView: 'portfolio-value'
   };
 
   const periods = {
@@ -86,12 +87,34 @@
   };
 
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+  const graphViews = {
+    'portfolio-value': {
+      label: 'Portfolio value',
+      description: 'Portfolio value and cost basis',
+      value: (metrics) => metrics.value,
+      formatValue: money.format
+    },
+    'gain-loss': {
+      label: 'Gain/loss',
+      description: 'Gain/loss in dollars',
+      value: (metrics) => metrics.gain,
+      formatValue: money.format
+    },
+    'gain-loss-percent': {
+      label: 'Gain/loss %',
+      description: 'Gain/loss as a percentage of cost basis',
+      value: (metrics) => metrics.costBasis > 0 ? metrics.gain / metrics.costBasis * 100 : null,
+      formatValue: (value) => percent.format(value / 100)
+    }
+  };
   const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
   const logDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const graphDate = new Intl.DateTimeFormat('en-US', { month: '2-digit', year: '2-digit', timeZone: 'UTC' });
   const graphReadoutDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const REQUEST_TIMEOUT_MS = 20000;
   let portfolioGraph = null;
+  let graphViewButton = null;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const motionAnimations = new Map();
   let graphMotionFrame = 0;
@@ -406,18 +429,34 @@
     if (!window.SiteGraph || !els.graph) return;
     window.cancelAnimationFrame(graphMotionFrame);
     graphMotion?.cancel();
-    const data = graphData();
+    const view = graphViews[state.graphView];
+    const isValueView = state.graphView === 'portfolio-value';
+    const historicalData = graphData();
+    const data = historicalData.map((point) => ({ ...point, y: view.value(point.metrics) }))
+      .filter((point) => Number.isFinite(point.y));
+    const restoreViewFocus = graphViewButton && document.activeElement === graphViewButton;
     els.graph.setAttribute('aria-busy', 'false');
     const series = [{
-      id: 'portfolio-value',
-      label: 'Portfolio value',
+      id: state.graphView,
+      label: view.label,
       color: 'var(--site-text)',
-      area: true,
+      area: isValueView,
       areaOpacity: 0.08,
       strokeWidth: 2.5,
       data,
+      formatValue: view.formatValue
+    }];
+    if (isValueView) series.push({
+      id: 'cost-basis',
+      label: 'Cost basis',
+      color: 'var(--portfolio-muted)',
+      lineStyle: 'dashed',
+      curve: 'step-after',
+      strokeWidth: 2,
+      data: data.map((point) => ({ x: point.x, y: point.metrics.costBasis })),
       formatValue: (value) => money.format(value)
-    }, {
+    });
+    series.push({
       id: 'additional-investment',
       label: 'Additional investment',
       color: 'var(--site-accent)',
@@ -428,7 +467,7 @@
       interactive: false,
       legendMarker: 'point',
       data: eventPoints(data, 'additional_investment'),
-      formatValue: (value) => money.format(value)
+      formatValue: view.formatValue
     }, {
       id: 'reinvested-dividend',
       label: 'Reinvested dividend',
@@ -442,15 +481,15 @@
       legendFill: 'var(--site-text)',
       legendBorder: 'var(--site-text)',
       data: eventPoints(data, 'reinvested_dividend'),
-      formatValue: (value) => money.format(value)
-    }];
+      formatValue: view.formatValue
+    });
     const config = {
-      title: 'Portfolio value',
+      title: view.label,
       description: '',
-      ariaLabel: 'Portfolio value over time. Use left and right arrow keys to inspect dates.',
+      ariaLabel: `${view.description} over time. Use left and right arrow keys to inspect dates.`,
       height: 340,
       className: 'portfolio-value-graph',
-      margins: { top: 10, right: 18, bottom: 45, left: 80 },
+      margins: { top: 10, right: 18, bottom: 45, left: 'auto' },
       legend: { show: true, position: 'top' },
       interaction: { enabled: true, selectLast: true },
       xAxis: {
@@ -461,21 +500,36 @@
       },
       yAxis: {
         ticks: 5,
-        formatTick: (value) => money.format(value),
-        formatValue: (value) => money.format(value)
+        includeZero: !isValueView,
+        formatTick: view.formatValue,
+        formatValue: view.formatValue
       },
-      emptyMessage: state.logs.length ? 'Historic prices are unavailable for this portfolio.' : 'Add an investment log to see your portfolio value over time.',
+      emptyMessage: historicalData.length && !data.length
+        ? 'Gain/loss percentage requires a positive cost basis.'
+        : state.logs.length ? 'Historic prices are unavailable for this portfolio.' : 'Add an investment log to see your portfolio value over time.',
       series
     };
     if (portfolioGraph) portfolioGraph.update(config);
     else {
       portfolioGraph = new window.SiteGraph(els.graph, config);
       els.graph.addEventListener('sitegraphchange', (event) => {
-        const graphPoint = event.detail.points.find((item) => item.series === 'portfolio-value')?.point;
+        const graphPoint = event.detail.points.find((item) => item.series === state.graphView)?.point;
         renderGraphDetail(graphPoint);
       });
       renderGraphDetail(data[data.length - 1]);
     }
+    if (!graphViewButton) {
+      graphViewButton = document.createElement('button');
+      graphViewButton.type = 'button';
+      graphViewButton.id = 'portfolio-graph-view';
+      graphViewButton.className = 'portfolio-graph-view-select';
+      window.SiteDropdown.setup(graphViewButton, 'Portfolio graph view', Object.entries(graphViews), state.graphView, (value) => {
+        state.graphView = value;
+        renderGraph();
+      });
+    }
+    els.graph.querySelector('.site-graph-title').replaceChildren(graphViewButton);
+    if (restoreViewFocus) graphViewButton.focus({ preventScroll: true });
     // Wait for the graph's initial ResizeObserver draw. Axes and the readout
     // stay visible; only the history is revealed from earlier to later dates.
     graphMotionFrame = window.requestAnimationFrame(() => {
@@ -679,11 +733,10 @@
     allowFuture: false,
     onEdit: () => syncSubmitButton(els.logForm)
   });
-  els.performancePeriod.value = state.performancePeriod;
   [els.stockForm, els.logForm].forEach(watchFormCompletion);
 
-  els.performancePeriod.addEventListener('change', () => {
-    state.performancePeriod = periods[els.performancePeriod.value] ? els.performancePeriod.value : 'all';
+  window.SiteDropdown.setup(els.performancePeriod, 'Performance period', Object.entries(periods), state.performancePeriod, (value) => {
+    state.performancePeriod = value;
     renderTable();
     renderGraph();
     setStatus(`Showing ${periods[state.performancePeriod].label.toLowerCase()} performance.`);
