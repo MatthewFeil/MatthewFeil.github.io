@@ -268,8 +268,8 @@
   notice.className = 'analytics-notice';
   notice.setAttribute('aria-label', 'Analytics preference');
   notice.hidden = true;
-  notice.innerHTML = '<p class="analytics-notice-title">Help me improve this site with usage stats?</p>' +
-    '<p class="analytics-notice-detail">Google Analytics uses cookies. Usage reports are grouped and don’t include your name.</p>' +
+  notice.innerHTML = '<p class="analytics-notice-title">Allow Google Analytics?</p>' +
+    '<p class="analytics-notice-detail">Google Analytics uses cookies for detailed usage reports. Public pages also use basic, cookieless Cloudflare statistics independently of this choice.</p>' +
     '<p class="analytics-notice-status"></p>' +
     '<div class="analytics-notice-actions"><button type="button" class="analytics-yes">Yes</button>' +
     '<button type="button" class="analytics-no">No</button><a>Privacy</a></div>';
@@ -320,7 +320,7 @@
     returnFocus = trigger || null;
     status.textContent = browserOptOut ? 'Your browser requests no tracking. Analytics stays off.' :
       !eligible ? 'This page does not collect analytics. Your choice applies to public pages where analytics is enabled.' :
-      choice ? `Analytics is ${choice.choice === 'yes' ? 'on' : 'off'}. You can change your choice.` : '';
+      choice ? `Google Analytics is ${choice.choice === 'yes' ? 'on' : 'off'}. You can change your choice.` : '';
     status.hidden = !status.textContent;
     revealNotice(true);
     if (trigger && document.documentElement.dataset.keyboardNavigation === 'on') no.focus();

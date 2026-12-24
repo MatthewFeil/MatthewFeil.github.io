@@ -1,0 +1,14 @@
+{%- if jekyll.environment == 'production' and site.cloudflare_web_analytics and page.no_analytics != true -%}
+<script>
+  (() => {
+    // Basic, cookieless Web Analytics is independent of the Google Analytics choice.
+    if (navigator.globalPrivacyControl === true ||
+      [window.doNotTrack, navigator.doNotTrack, navigator.msDoNotTrack].some(value => value === '1' || value === 'yes')) return;
+    const beacon = document.createElement('script');
+    beacon.type = 'module';
+    beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    beacon.dataset.cfBeacon = JSON.stringify({token: {{ site.cloudflare_web_analytics | jsonify }}});
+    document.head.append(beacon);
+  })();
+</script>
+{%- endif -%}

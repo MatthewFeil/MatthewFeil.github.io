@@ -1,4 +1,4 @@
-// Production build required. Google endpoints are intercepted; no test traffic reaches GA4.
+// Production build required. Analytics endpoints are intercepted; no test traffic reaches GA4 or Cloudflare.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,6 +37,11 @@ const fakeTag = `(() => {
   async function setup(options = {}) {
     const context = await browser.newContext(options);
     const google = [];
+    const cloudflare = [];
+    await context.route(/https:\/\/(?:static\.)?cloudflareinsights\.com\//, async route => {
+      cloudflare.push(route.request().url());
+      await route.fulfill({contentType:'text/javascript', body:'/* Intercepted Cloudflare beacon. */'});
+    });
     await context.route(/https:\/\/.*(?:googletagmanager|google-analytics)\.com\//, async route => {
       google.push(route.request().url());
       if (route.request().url().includes('/gtag/js')) await route.fulfill({contentType:'text/javascript', body:fakeTag});
@@ -44,7 +49,7 @@ const fakeTag = `(() => {
     });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
-    return {context, page, google};
+    return {context, page, google, cloudflare};
   }
   async function visit(page, route = '/') { await page.goto(origin + route); }
   async function choose(page, value) { await page.locator(value === 'yes' ? '.analytics-yes' : '.analytics-no').click(); }
@@ -75,6 +80,7 @@ const fakeTag = `(() => {
           await dev.page.locator('.analytics-preferences').last().waitFor({state:'visible'});
         }
         await revealPreferences();
+        assert.deepEqual(dev.cloudflare, []);
         assert.equal(await dev.page.locator('.analytics-notice').isVisible(), false);
         const button = dev.page.locator('.analytics-preferences').last();
         assert.equal(await button.isVisible(), true);
@@ -93,17 +99,20 @@ const fakeTag = `(() => {
       return;
     }
     // First visit, rejection, persistence across routes, opt-in, configuration, withdrawal.
-    const {context, page, google} = await setup();
+    const {context, page, google, cloudflare} = await setup();
     await visit(page, '/?private=value#token');
     assert.equal(await page.locator('.site-footer-privacy [data-analytics-preferences]').count(), 1);
     assert.equal(await page.locator('.site-footer-privacy [data-analytics-preferences]').isVisible(), true);
     assert.equal(await page.locator('.analytics-notice').isVisible(), true);
     assert.deepEqual(google, []);
+    assert.equal(cloudflare.length, 1);
+    assert.equal(await page.locator('script[data-cf-beacon]').count(), 1);
     assert.equal((await context.cookies()).some(c => c.name.startsWith('_ga')), false);
     await choose(page, 'no');
     await visit(page, '/work/');
     assert.equal(await page.locator('.analytics-notice').isVisible(), false);
     assert.deepEqual(google, []);
+    assert.equal(cloudflare.length, 2);
     await open(page);
     await choose(page, 'yes');
     await page.waitForFunction(() => typeof window.__gaTestEmit === 'function');
@@ -168,6 +177,7 @@ const fakeTag = `(() => {
       await visit(excluded.page, route);
       assert.equal(await excluded.page.locator('.analytics-notice').isVisible(), false);
       assert.deepEqual(excluded.google, []);
+      assert.deepEqual(excluded.cloudflare, []);
       assert.equal(await excluded.page.evaluate(() => window.siteAnalytics.track('tool_start', 'transcribe')), false);
       await excluded.page.keyboard.press('Alt+Shift+KeyK');
       assert.equal(await excluded.page.evaluate(() => window.siteAnalytics.trackSite('theme_change', 'dark')), false);
@@ -193,6 +203,7 @@ const fakeTag = `(() => {
       await visit(optout.page); await open(optout.page);
       assert.equal(await optout.page.locator('.analytics-yes').isVisible(), false);
       assert.deepEqual(optout.google, []);
+      assert.deepEqual(optout.cloudflare, []);
       assert.equal(await optout.page.evaluate(() => window.siteAnalytics.track('tool_start', 'transcribe')), false);
       assert.equal(await optout.page.evaluate(() => window.siteAnalytics.trackSite('theme_change', 'dark')), false);
       await optout.context.close();
@@ -705,6 +716,8 @@ const fakeTag = `(() => {
         if (url.startsWith('https://www.googletagmanager.com/gtag/js?')) {
           tagRequests++;
           await route.fulfill({contentType:'text/javascript', body:fs.readFileSync(process.env.ANALYTICS_REAL_TAG_PATH, 'utf8')});
+        } else if (url.startsWith('https://static.cloudflareinsights.com/')) {
+          await route.fulfill({contentType:'text/javascript', body:'/* Intercepted Cloudflare beacon. */'});
         } else {
           collected.push({url, body:route.request().postData()});
           await route.fulfill({status:204});
@@ -752,13 +765,14 @@ const fakeTag = `(() => {
         await view.page.screenshot({path:path.join(screenshots, `${width}-${theme}-${route.replaceAll('/', '') || 'home'}.png`), fullPage:true});
       }
       assert.deepEqual(view.google, []);
+      assert.equal(view.cloudflare.length, 1);
       await view.context.close();
     }
     assert.deepEqual(errors, []);
     for (const file of ['index.html', 'transcribe/index.html', 'cta-l-live-art/index.html']) {
       const html = fs.readFileSync(path.join(root, file), 'utf8');
       assert.ok(html.includes('analytics-consent.js'));
-      assert.ok(!html.includes('cloudflareinsights'));
+      assert.ok(html.includes('cloudflareinsights'));
     }
     console.log('Consent gating, persistence, withdrawal, expiry, cross-tab changes, exclusions, browser opt-outs, blocked storage, and five viewport/theme captures passed. Google tag behavior simulated; no GA4 dashboard verification.');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }

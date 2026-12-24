@@ -6,7 +6,7 @@ permalink: /privacy/
 no_analytics: true
 ---
 
-This page explains optional usage analytics on matthewfeil.com. Your choice never affects access to the site's public tools.
+This page explains basic Cloudflare Web Analytics and optional Google Analytics on matthewfeil.com. Your choice never affects access to the site's public tools.
 
 ## Your choice
 
@@ -20,7 +20,13 @@ The site also honors browser Do Not Track and Global Privacy Control signals by 
 
 Analytics preferences remain available on pages that do not collect analytics and in local development previews. Changing your choice there applies to public pages where analytics is enabled; it does not enable collection on excluded pages or in development previews.
 
-## What analytics collects
+## Basic Cloudflare Web Analytics
+
+Public pages use Cloudflare Web Analytics to measure aggregate page views, visits, and page performance. It does not use analytics cookies or browser fingerprinting to identify visitors, and Cloudflare does not log URL query strings in Web Analytics. These basic statistics are collected independently of your Google Analytics choice, including when you select No or have not chosen. Do Not Track and Global Privacy Control signals prevent the Cloudflare beacon from loading.
+
+Cloudflare processes these statistics and provides aggregated reports. See [Cloudflare Web Analytics documentation](https://developers.cloudflare.com/web-analytics/about/) and [Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/) for details. Private dashboards, trackers, this privacy page, and local development builds do not load the beacon.
+
+## What Google Analytics collects
 
 With your permission, Google Analytics 4 measures page visits, basic engagement, deep scrolling, and clicks on external links. Information may include the page path, referring page, external link URL, browser and device details, approximate location, and timestamps. Page and referrer URLs sent by the site's initial configuration omit query strings and fragments.
 
