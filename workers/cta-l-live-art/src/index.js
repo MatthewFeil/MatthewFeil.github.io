@@ -1,4 +1,9 @@
+import { DurableObject } from "cloudflare:workers";
+
 const CACHE_SECONDS = 10;
+const REFRESH_RETRY_SECONDS = 60;
+const SNAPSHOT_STORAGE_KEY = "snapshot";
+const RETRY_AFTER_STORAGE_KEY = "retryAfter";
 
 const CTA_BOUNDS = {
   north: 42.0738,
@@ -44,14 +49,6 @@ export default {
       return json({ ok: true, service: "cta-l-live-art" });
     }
 
-    const cache = caches.default;
-    const cacheKey = new Request(new URL("/api/trains", request.url).toString(), {
-      method: "GET"
-    });
-
-    const cached = await cache.match(cacheKey);
-    if (cached) return withCors(cached, { "X-CTA-Cache": "HIT" });
-
     if (!env.CTA_TRAIN_TRACKER_API_KEY) {
       return json(
         {
@@ -62,42 +59,113 @@ export default {
       );
     }
 
-    try {
-      const payload = await fetchCtaSnapshot(env.CTA_TRAIN_TRACKER_API_KEY);
-      const fetchedAt = new Date().toISOString();
-      const response = json({
-        ...payload,
-        mode: "live",
-        fetchedAt
-      }, {
-        headers: { "X-CTA-Cache": "MISS" }
-      });
+    const coordinatorId = env.CTA_REFRESH_COORDINATOR.idFromName("cta-train-snapshot");
+    return env.CTA_REFRESH_COORDINATOR.get(coordinatorId).fetch(request);
+  }
+};
 
-      ctx.waitUntil(cache.put(cacheKey, response.clone()));
-      return response;
-    } catch (error) {
-      const stale = await cache.match(cacheKey);
-      if (stale) {
-        const body = await stale.json();
-        return json({
-          ...body,
-          mode: "stale",
-          warning: error instanceof Error ? error.message : String(error)
-        }, {
-          headers: { "X-CTA-Cache": "STALE" }
-        });
+export class CtaRefreshCoordinator extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.refreshPromise = null;
+  }
+
+  async fetch(request) {
+    if (request.method !== "GET") {
+      return json({ error: "method_not_allowed" }, { status: 405 });
+    }
+
+    const now = Date.now();
+    const [snapshot, retryAfter] = await Promise.all([
+      this.ctx.storage.get(SNAPSHOT_STORAGE_KEY),
+      this.ctx.storage.get(RETRY_AFTER_STORAGE_KEY)
+    ]);
+
+    if (snapshot && snapshot.freshUntil > now) {
+      return snapshotResponse(snapshot, "HIT");
+    }
+
+    if (snapshot) {
+      if (!(retryAfter > now) && !this.refreshPromise) {
+        this.ctx.waitUntil(this.startRefresh().catch(() => undefined));
       }
+      return snapshotResponse(snapshot, "STALE", { mode: "stale" });
+    }
 
+    if (!this.refreshPromise && retryAfter > now) {
+      return refreshUnavailableResponse(retryAfter, now);
+    }
+
+    try {
+      const refreshed = await this.startRefresh();
+      return snapshotResponse(refreshed, "MISS");
+    } catch (error) {
       return json(
         {
           error: "cta_request_failed",
           detail: error instanceof Error ? error.message : String(error)
         },
-        { status: 502 }
+        {
+          status: 502,
+          headers: { "Retry-After": String(REFRESH_RETRY_SECONDS) }
+        }
       );
     }
   }
-};
+
+  startRefresh() {
+    if (!this.refreshPromise) {
+      this.refreshPromise = this.refreshSnapshot().finally(() => {
+        this.refreshPromise = null;
+      });
+    }
+    return this.refreshPromise;
+  }
+
+  async refreshSnapshot() {
+    await this.ctx.storage.put(
+      RETRY_AFTER_STORAGE_KEY,
+      Date.now() + REFRESH_RETRY_SECONDS * 1000
+    );
+
+    const payload = await fetchCtaSnapshot(this.env.CTA_TRAIN_TRACKER_API_KEY);
+    const snapshot = {
+      payload: {
+        ...payload,
+        mode: "live",
+        fetchedAt: new Date().toISOString()
+      },
+      freshUntil: Date.now() + CACHE_SECONDS * 1000
+    };
+
+    await this.ctx.storage.put({
+      [SNAPSHOT_STORAGE_KEY]: snapshot,
+      [RETRY_AFTER_STORAGE_KEY]: 0
+    });
+    return snapshot;
+  }
+}
+
+function snapshotResponse(snapshot, cacheStatus, overrides = {}) {
+  return json(
+    { ...snapshot.payload, ...overrides },
+    { headers: { "X-CTA-Cache": cacheStatus } }
+  );
+}
+
+function refreshUnavailableResponse(retryAfter, now) {
+  const retrySeconds = Math.max(1, Math.ceil((retryAfter - now) / 1000));
+  return json(
+    {
+      error: "cta_request_failed",
+      detail: "CTA refresh is temporarily unavailable. Try again shortly."
+    },
+    {
+      status: 502,
+      headers: { "Retry-After": String(retrySeconds) }
+    }
+  );
+}
 
 async function fetchCtaSnapshot(apiKey) {
   const generatedAt = new Date().toISOString();
@@ -280,20 +348,5 @@ function json(body, init = {}) {
       ...CORS_HEADERS,
       ...init.headers
     }
-  });
-}
-
-function withCors(response, extraHeaders = {}) {
-  const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(CORS_HEADERS)) {
-    headers.set(key, value);
-  }
-  for (const [key, value] of Object.entries(extraHeaders)) {
-    headers.set(key, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers
   });
 }

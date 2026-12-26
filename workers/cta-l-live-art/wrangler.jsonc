@@ -6,6 +6,20 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CTA_REFRESH_COORDINATOR",
+        "class_name": "CtaRefreshCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["CtaRefreshCoordinator"]
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1
