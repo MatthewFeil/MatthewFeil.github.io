@@ -13,10 +13,10 @@
   const periods = {
     all: {
       label: 'All time',
-      gainLabel: 'Total gain/loss',
-      percentLabel: 'Total gain/loss %',
-      tableGainLabel: 'Gain/loss',
-      tablePercentLabel: 'Gain/loss %'
+      gainLabel: 'Gain including dividends',
+      percentLabel: 'Gain including dividends %',
+      tableGainLabel: 'Gain including dividends',
+      tablePercentLabel: 'Gain including dividends %'
     },
     year: {
       label: 'Last year',
@@ -91,20 +91,20 @@
   const graphViews = {
     'portfolio-value': {
       label: 'Portfolio value',
-      description: 'Portfolio value and cost basis',
+      description: 'Portfolio value and money invested',
       value: (metrics) => metrics.value,
       formatValue: money.format
     },
     'gain-loss': {
-      label: 'Gain/loss',
-      description: 'Gain/loss in dollars',
+      label: 'Gain including dividends',
+      description: 'Current value minus money invested',
       value: (metrics) => metrics.gain,
       formatValue: money.format
     },
     'gain-loss-percent': {
-      label: 'Gain/loss %',
-      description: 'Gain/loss as a percentage of cost basis',
-      value: (metrics) => metrics.costBasis > 0 ? metrics.gain / metrics.costBasis * 100 : null,
+      label: 'Gain including dividends %',
+      description: 'Gain including dividends divided by money invested',
+      value: (metrics) => metrics.moneyInvested > 0 ? metrics.gain / metrics.moneyInvested * 100 : null,
       formatValue: (value) => percent.format(value / 100)
     }
   };
@@ -317,25 +317,25 @@
     const stocks = state.stocks.map((stock) => {
       const stockLogs = logsThrough(key, stock.id);
       const shares = stockLogs.reduce((sum, log) => sum + sharesForLog(log), 0);
-      const costBasis = costBasisForLogs(stockLogs);
+      const moneyInvested = moneyInvestedForLogs(stockLogs);
       const price = historicalCloseAtOrBefore(stock.symbol, key);
-      const avgPurchase = shares > 0 ? stockLogs.reduce((sum, log) => sum + Number(log.total_purchase_amount), 0) / shares : 0;
+      const avgPurchase = shares > 0 ? costBasisForLogs(stockLogs) / shares : 0;
       const value = price === null ? null : shares * price;
       return {
         stock,
         shares,
         price,
         avgPurchase,
-        costBasis,
+        moneyInvested,
         value,
-        gain: value === null ? null : value - costBasis
+        gain: value === null ? null : value - moneyInvested
       };
     }).filter((item) => item.shares > 0);
 
     const available = stocks.length > 0 && stocks.every((item) => item.value !== null);
     const value = available ? stocks.reduce((sum, item) => sum + item.value, 0) : null;
-    const costBasis = stocks.reduce((sum, item) => sum + item.costBasis, 0);
-    return { key, stocks, value, costBasis, gain: value === null ? null : value - costBasis };
+    const moneyInvested = stocks.reduce((sum, item) => sum + item.moneyInvested, 0);
+    return { key, stocks, value, moneyInvested, gain: value === null ? null : value - moneyInvested };
   }
 
   function graphDates() {
@@ -392,8 +392,8 @@
     detail.innerHTML = `
       <div class="portfolio-graph-detail-summary">
         <p><span>Total value</span><strong>${money.format(metrics.value)}</strong></p>
-        <p><span>Cost basis</span><strong>${money.format(metrics.costBasis)}</strong></p>
-        <p><span>Total gain/loss</span><strong class="${gainClass(metrics.gain)}">${money.format(metrics.gain)}</strong></p>
+        <p><span>Money invested</span><strong>${money.format(metrics.moneyInvested)}</strong></p>
+        <p><span>Gain including dividends</span><strong class="${gainClass(metrics.gain)}">${money.format(metrics.gain)}${metrics.moneyInvested > 0 ? ` (${(metrics.gain / metrics.moneyInvested * 100).toFixed(2)}%)` : ''}</strong></p>
       </div>
     `;
 
@@ -418,7 +418,7 @@
       section.innerHTML = '<h4>Holdings at this point</h4>';
       const list = document.createElement('ul');
       list.className = 'portfolio-graph-stock-list';
-      list.innerHTML = metrics.stocks.map((item) => `<li><strong>${escapeHtml(item.stock.symbol)}</strong><span>Price ${money.format(item.price)}</span><span>Avg purchase ${money.format(item.avgPurchase)}</span><span class="${gainClass(item.gain)}">Gain/loss ${money.format(item.gain)}</span></li>`).join('');
+      list.innerHTML = metrics.stocks.map((item) => `<li><strong>${escapeHtml(item.stock.symbol)}</strong><span>Price ${money.format(item.price)}</span><span>Avg purchase price ${money.format(item.avgPurchase)}</span><span class="${gainClass(item.gain)}">Gain including dividends ${money.format(item.gain)}</span></li>`).join('');
       section.append(list);
       detail.append(section);
     }
@@ -447,13 +447,13 @@
       formatValue: view.formatValue
     }];
     if (isValueView) series.push({
-      id: 'cost-basis',
-      label: 'Cost basis',
+      id: 'money-invested',
+      label: 'Money invested',
       color: 'var(--portfolio-muted)',
       lineStyle: 'dashed',
       curve: 'step-after',
       strokeWidth: 2,
-      data: data.map((point) => ({ x: point.x, y: point.metrics.costBasis })),
+      data: data.map((point) => ({ x: point.x, y: point.metrics.moneyInvested })),
       formatValue: (value) => money.format(value)
     });
     series.push({
@@ -505,7 +505,7 @@
         formatValue: view.formatValue
       },
       emptyMessage: historicalData.length && !data.length
-        ? 'Gain/loss percentage requires a positive cost basis.'
+        ? 'Enter an investment to see percentage gains.'
         : state.logs.length ? 'Historic prices are unavailable for this portfolio.' : 'Add an investment log to see your portfolio value over time.',
       series
     };
@@ -545,6 +545,10 @@
   }
 
   function costBasisForLogs(logs) {
+    return logs.reduce((sum, log) => sum + Number(log.total_purchase_amount), 0);
+  }
+
+  function moneyInvestedForLogs(logs) {
     return logs.reduce((sum, log) => {
       if (log.entry_type === 'reinvested_dividend') return sum;
       return sum + Number(log.total_purchase_amount);
@@ -563,14 +567,15 @@
 
   function metricsForStock(stock) {
     const stockLogs = state.logs.filter((log) => log.stock_id === stock.id);
-    const costBasis = costBasisForLogs(stockLogs);
+    const moneyInvested = moneyInvestedForLogs(stockLogs);
     const shares = stockLogs.reduce((sum, log) => sum + sharesForLog(log), 0);
+    const costBasis = costBasisForLogs(stockLogs);
     const avgPrice = shares > 0 ? costBasis / shares : 0;
     const currentPrice = Number(state.quotes[stock.symbol]?.price || 0);
     const totalValue = shares * currentPrice;
-    const gain = totalValue - costBasis;
-    const gainPercent = costBasis > 0 ? (gain / costBasis) * 100 : 0;
-    return { stockLogs, costBasis, shares, avgPrice, currentPrice, totalValue, gain, gainPercent };
+    const gain = totalValue - moneyInvested;
+    const gainPercent = moneyInvested > 0 ? (gain / moneyInvested) * 100 : null;
+    return { stockLogs, costBasis, moneyInvested, shares, avgPrice, currentPrice, totalValue, gain, gainPercent };
   }
 
   function gainClass(value) {
@@ -585,7 +590,7 @@
       return {
         gain: item.gain,
         gainPercent: item.gainPercent,
-        basis: item.costBasis,
+        basis: item.moneyInvested,
         available: true
       };
     }
@@ -619,6 +624,7 @@
 
   function formatPerformancePercent(item) {
     if (!item.performance.available) return 'Unavailable';
+    if (item.performance.gainPercent === null) return '—';
     return `${item.performance.gainPercent.toFixed(2)}%`;
   }
 
@@ -632,7 +638,7 @@
 
   function renderSummary(allMetrics) {
     const totals = allMetrics.reduce((acc, item) => {
-      acc.cost += item.costBasis;
+      acc.cost += item.moneyInvested;
       acc.value += item.totalValue;
       if (item.performance.available) {
         acc.performanceGain += item.performance.gain;
@@ -647,7 +653,7 @@
     updateSummaryValue(els.summaryValue, money.format(totals.value));
     updateSummaryValue(els.summaryCost, money.format(totals.cost));
     updateSummaryValue(els.summaryGain, totals.performanceAvailable ? money.format(totals.performanceGain) : 'Unavailable');
-    updateSummaryValue(els.summaryPercent, totals.performanceAvailable ? `${percent.toFixed(2)}%` : 'Unavailable');
+    updateSummaryValue(els.summaryPercent, totals.performanceAvailable && totals.performanceBasis > 0 ? `${percent.toFixed(2)}%` : '—');
     els.summaryGain.className = totals.performanceAvailable ? gainClass(totals.performanceGain) : '';
     els.summaryPercent.className = totals.performanceAvailable ? gainClass(percent) : '';
   }
@@ -676,11 +682,19 @@
         <td>
           <span class="portfolio-symbol">${escapeHtml(item.stock.symbol)}</span>
           <span class="portfolio-name">${escapeHtml(item.stock.name || 'No name saved')}</span>
+          <details class="portfolio-holding-details">
+            <summary>Details</summary>
+            <div>Reinvested dividends ${money.format(item.costBasis - item.moneyInvested)}</div>
+            <div>Cost basis ${money.format(item.costBasis)}</div>
+            <div>Unrealized gain ${item.currentPrice ? money.format(item.totalValue - item.costBasis) : 'Unavailable'}
+              ${item.currentPrice && item.costBasis > 0 ? `(${((item.totalValue / item.costBasis - 1) * 100).toFixed(2)}%)` : ''}
+            </div>
+          </details>
         </td>
         <td>${number.format(item.shares)}</td>
         <td>${money.format(item.avgPrice)}</td>
         <td>${item.currentPrice ? money.format(item.currentPrice) : 'Unavailable'}</td>
-        <td>${money.format(item.costBasis)}</td>
+        <td>${money.format(item.moneyInvested)}</td>
         <td>${money.format(item.totalValue)}</td>
         <td class="${item.performance.available ? gainClass(item.performance.gain) : ''}">${formatPerformanceAmount(item)}</td>
         <td class="${item.performance.available ? gainClass(item.performance.gainPercent) : ''}">${formatPerformancePercent(item)}</td>

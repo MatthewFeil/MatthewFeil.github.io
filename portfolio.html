@@ -6,7 +6,7 @@ show_page_title: true
 permalink: /portfolio/
 site_dropdowns: true
 extra_css:
-  - /assets/css/portfolio.css?v=20261219-shared-dropdowns
+  - /assets/css/portfolio.css?v=20261229-dividend-gains
   - /assets/css/tracker-log.css?v=20261026-inline-log
   - /assets/css/site-graph.css
 ---
@@ -44,15 +44,15 @@ extra_css:
         <strong id="summary-value">$0.00</strong>
       </div>
       <div>
-        <span>Cost basis</span>
+        <span>Money invested</span>
         <strong id="summary-cost">$0.00</strong>
       </div>
       <div>
-        <span id="summary-gain-label">Total gain/loss</span>
+        <span id="summary-gain-label">Gain including dividends</span>
         <strong id="summary-gain">$0.00</strong>
       </div>
       <div>
-        <span id="summary-percent-label">Total gain/loss %</span>
+        <span id="summary-percent-label">Gain including dividends %</span>
         <strong id="summary-percent">0.00%</strong>
       </div>
     </div>
@@ -125,12 +125,12 @@ extra_css:
           <tr>
             <th scope="col">Stock</th>
             <th scope="col">Shares</th>
-            <th scope="col">Avg purchase</th>
+            <th scope="col">Avg purchase price</th>
             <th scope="col">Current price</th>
-            <th scope="col">Cost basis</th>
+            <th scope="col">Money invested</th>
             <th scope="col">Total value</th>
-            <th id="table-gain-heading" scope="col">Gain/loss</th>
-            <th id="table-percent-heading" scope="col">Gain/loss %</th>
+            <th id="table-gain-heading" scope="col">Gain including dividends</th>
+            <th id="table-percent-heading" scope="col">Gain including dividends %</th>
             <th scope="col">Actions</th>
           </tr>
         </thead>
@@ -151,4 +151,4 @@ extra_css:
 <script src="{{ "/assets/js/personal-auth.js" | relative_url }}" defer></script>
 <script src="{{ "/assets/js/site-graph.js" | relative_url }}?v=20261219-auto-margin" defer></script>
 <script src="{{ "/assets/js/calculator-dates.js" | relative_url }}?v=20261026-log-dates" defer></script>
-<script src="{{ "/assets/js/portfolio.js" | relative_url }}?v=20261219-shared-dropdowns" defer></script>
+<script src="{{ "/assets/js/portfolio.js" | relative_url }}?v=20261229-dividend-gains" defer></script>

@@ -759,3 +759,19 @@
     animation: none;
   }
 }
+
+.portfolio-holding-details {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.portfolio-holding-details summary {
+  cursor: pointer;
+  color: var(--portfolio-muted);
+}
+
+.portfolio-table th {
+  white-space: normal;
+  min-width: 6rem;
+}
