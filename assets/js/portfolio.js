@@ -6,6 +6,7 @@
     stocks: [],
     logs: [],
     quotes: {},
+    intraday: null,
     performancePeriod: 'all',
     graphView: 'portfolio-value'
   };
@@ -313,12 +314,12 @@
     ));
   }
 
-  function portfolioMetricsAt(key) {
+  function portfolioMetricsAt(key, prices) {
     const stocks = state.stocks.map((stock) => {
       const stockLogs = logsThrough(key, stock.id);
       const shares = stockLogs.reduce((sum, log) => sum + sharesForLog(log), 0);
       const moneyInvested = moneyInvestedForLogs(stockLogs);
-      const price = historicalCloseAtOrBefore(stock.symbol, key);
+      const price = prices ? prices.get(stock.symbol) ?? null : historicalCloseAtOrBefore(stock.symbol, key);
       const avgPurchase = shares > 0 ? costBasisForLogs(stockLogs) / shares : 0;
       const value = price === null ? null : shares * price;
       return {
@@ -353,9 +354,58 @@
     return period.startDate ? dateKey(period.startDate()) : null;
   }
 
+  const sessionTime = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York'
+  });
+
+  function intradayData() {
+    const updates = new Map();
+    for (const stock of state.stocks) {
+      for (const { date, close } of state.intraday?.[stock.symbol] || []) {
+        if (!updates.has(date)) updates.set(date, []);
+        updates.get(date).push([stock.symbol, close]);
+      }
+    }
+    const times = [...updates.keys()].sort();
+    const session = times.at(-1)?.slice(0, 10);
+    const prices = new Map();
+    const data = [];
+    for (const x of times) {
+      if (!x.startsWith(session)) continue;
+      // Carry earlier quotes forward, never use a later close to fill a gap.
+      for (const [symbol, close] of updates.get(x)) prices.set(symbol, close);
+      const metrics = portfolioMetricsAt(session, prices);
+      if (metrics.value === null) continue;
+      const events = data.length ? [] : state.logs.filter(log => log.logged_at === session);
+      data.push({ x, y: metrics.value, metrics, events });
+    }
+    return data;
+  }
+
+  async function loadIntraday() {
+    if (state.performancePeriod !== 'day' || !state.stocks.length || state.intraday) return;
+    const quotes = state.quotes;
+    const points = await api('intraday').catch(() => null);
+    if (quotes !== state.quotes) return;
+    state.intraday = points;
+    if (state.performancePeriod !== 'day') return;
+    renderGraph();
+    if (!intradayData().length) {
+      state.intraday = null;
+      setStatus('Five-minute prices unavailable. Showing daily history.');
+    }
+  }
+
   function graphData() {
+    if (state.performancePeriod === 'day') {
+      const points = intradayData();
+      if (points.length) return points;
+    }
     const startDate = graphStartDate();
-    const data = graphDates().filter((key) => !startDate || key >= startDate).map((key) => {
+    const dates = state.performancePeriod === 'day'
+      ? graphDates().slice(-2)
+      : graphDates().filter((key) => !startDate || key >= startDate);
+    const data = dates.map((key) => {
       const metrics = portfolioMetricsAt(key);
       return {
         x: key,
@@ -372,7 +422,7 @@
   }
 
   function eventPoints(data, entryType) {
-    const start = data[0]?.x;
+    const start = data[0]?.x.slice(0, 10);
     return state.logs.filter((log) => log.entry_type === entryType && (!start || String(log.logged_at) >= start)).map((log) => {
       const date = data.find((point) => point.x >= String(log.logged_at));
       return date ? { ...date, event: log } : null;
@@ -432,6 +482,7 @@
     const view = graphViews[state.graphView];
     const isValueView = state.graphView === 'portfolio-value';
     const historicalData = graphData();
+    const intraday = historicalData[0]?.x.includes('T');
     const data = historicalData.map((point) => ({ ...point, y: view.value(point.metrics) }))
       .filter((point) => Number.isFinite(point.y));
     const restoreViewFocus = graphViewButton && document.activeElement === graphViewButton;
@@ -446,7 +497,7 @@
       data,
       formatValue: view.formatValue
     }];
-    if (isValueView) series.push({
+    if (isValueView && !intraday) series.push({
       id: 'money-invested',
       label: 'Money invested',
       color: 'var(--portfolio-muted)',
@@ -494,13 +545,15 @@
       interaction: { enabled: true, selectLast: true },
       xAxis: {
         type: 'time',
-        ticks: 6,
-        formatTick: (value) => graphDate.format(new Date(value)),
-        formatValue: (value) => graphReadoutDate.format(new Date(value))
+        ticks: intraday ? 4 : 6,
+        formatTick: (value) => intraday ? sessionTime.format(value) : graphDate.format(value),
+        formatValue: (value) => intraday
+          ? `${graphReadoutDate.format(value)} · ${sessionTime.format(value)} ET`
+          : graphReadoutDate.format(value)
       },
       yAxis: {
         ticks: 5,
-        includeZero: !isValueView,
+        includeZero: !isValueView && !intraday,
         formatTick: view.formatValue,
         formatValue: view.formatValue
       },
@@ -595,14 +648,18 @@
       };
     }
 
-    const startKey = dateKey(period.startDate());
+    const history = state.quotes[item.stock.symbol]?.history;
+    const session = state.performancePeriod === 'day' && history?.at(-1)?.date;
+    const startKey = session || dateKey(period.startDate());
     const startingShares = item.stockLogs
       .filter((log) => logIsBefore(log, startKey))
       .reduce((sum, log) => sum + sharesForLog(log), 0);
     const newExternalInvestment = item.stockLogs
       .filter((log) => logIsOnOrAfter(log, startKey) && log.entry_type !== 'reinvested_dividend')
       .reduce((sum, log) => sum + Number(log.total_purchase_amount), 0);
-    const startPrice = startingPriceForPeriod(item, startKey, startingShares);
+    const startPrice = session && history.length > 1
+      ? history.at(-2).close
+      : startingPriceForPeriod(item, startKey, startingShares);
 
     const startingValue = startingShares * startPrice;
     const basis = startingValue + newExternalInvestment;
@@ -739,6 +796,8 @@
     state.stocks = data.stocks || [];
     state.logs = data.logs || [];
     state.quotes = data.quotes || {};
+    state.intraday = null;
+    loadIntraday();
     render();
     setStatus(successMessage || `Updated ${new Date().toLocaleTimeString()}.`);
   }
@@ -751,6 +810,7 @@
 
   window.SiteDropdown.setup(els.performancePeriod, 'Performance period', Object.entries(periods), state.performancePeriod, (value) => {
     state.performancePeriod = value;
+    loadIntraday();
     renderTable();
     renderGraph();
     setStatus(`Showing ${periods[state.performancePeriod].label.toLowerCase()} performance.`);

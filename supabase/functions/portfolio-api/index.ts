@@ -110,6 +110,32 @@ async function getQuotes(stocks: Stock[]) {
   return Object.fromEntries(entries.filter(Boolean) as [string, unknown][]);
 }
 
+async function intradayQuotes() {
+  const stocks = await supabase("portfolio_stocks?select=symbol") as Pick<Stock, "symbol">[];
+  const entries = await Promise.all(stocks.map(async ({ symbol }) => {
+    try {
+      const response = await fetch(
+        `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=5d&includePrePost=false`,
+        { headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) },
+      );
+      if (!response.ok) return [symbol, []];
+      const result = (await response.json()).chart.result[0];
+      const closes = result.indicators.quote[0].close;
+      const points: PricePoint[] = [];
+      for (const [index, timestamp] of result.timestamp.entries()) {
+        const close = closes[index];
+        if (!Number.isFinite(close) || close <= 0) continue;
+        points.push({ date: new Date(timestamp * 1000).toISOString(), close });
+      }
+      const session = points.at(-1)?.date.slice(0, 10);
+      return [symbol, points.filter(point => point.date.slice(0, 10) === session)];
+    } catch {
+      return [symbol, []];
+    }
+  }));
+  return Object.fromEntries(entries);
+}
+
 async function listPortfolio() {
   const stocks = await supabase("portfolio_stocks?select=*&order=symbol.asc") as Stock[];
   const logs = await supabase("portfolio_logs?select=*&order=logged_at.desc,created_at.desc");
@@ -133,6 +159,7 @@ Deno.serve(async (request) => {
 
     const body = await request.json().catch(() => ({})) as PortfolioBody;
 
+    if (body.action === "intraday") return json(await intradayQuotes());
     if (body.action === "list") return json(await listPortfolio());
 
     if (body.action === "addStock") {
