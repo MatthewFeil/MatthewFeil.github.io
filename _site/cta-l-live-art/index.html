@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chicago 'L' Live Art</title>
-    <link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/css/fonts.css">
     <script>
       window.CTA_LIVE_ART_CONFIG = {
         apiUrl: "https://cta-l-live-art.matthewfeil.workers.dev/api/trains",
@@ -20,6 +17,13 @@
         const liveApiUrl = config.apiUrl ? new URL(config.apiUrl, window.location.href).toString() : null;
         const originalFetch = window.fetch.bind(window);
         let usageUnavailable = false;
+
+        // Start alongside the app download. The first poll consumes this same request.
+        const requestTrains = (options) => originalFetch(liveApiUrl, {
+          signal: AbortSignal.timeout?.(8000),
+          ...options
+        });
+        let firstRequest = liveApiUrl ? requestTrains().catch(() => null) : null;
 
         const usageResponse = () => new Response(JSON.stringify({
           error: "daily_usage_unavailable",
@@ -48,40 +52,67 @@
             );
         };
 
-        const markUsageUnavailable = () => {
-          usageUnavailable = true;
-          const applyClass = () => document.body?.classList.add("cta-usage-unavailable");
+        // TrainCanvas draws one minute behind and holds a position for ten minutes.
+        const positionsExpired = (trains) => {
+          const cutoff = Date.now() - 11 * 60 * 1000;
+          return trains.length > 0 && trains.every(train => Date.parse(train.observedAt) < cutoff);
+        };
 
-          if (document.body) {
-            applyClass();
-            return;
+        const readSnapshot = async (response, startup) => {
+          if (!response) throw new Error("CTA request unavailable");
+          const text = await response.clone().text();
+          if (isUsageExhaustedMessage(text)) {
+            usageUnavailable = true;
+            document.body.classList.add("cta-usage-unavailable");
+            return null;
           }
-
-          document.addEventListener("DOMContentLoaded", applyClass, { once: true });
+          if (!startup || !response.ok) return null;
+          const snapshot = JSON.parse(text);
+          if (!Array.isArray(snapshot.trains)) throw new Error("Invalid CTA snapshot");
+          return snapshot;
         };
 
         window.fetch = async (resource, init) => {
-          const isLiveRequest = isLiveApiRequest(resource);
-          if (usageUnavailable && isLiveRequest) {
-            return usageResponse();
-          }
+          if (!isLiveApiRequest(resource)) return originalFetch(resource, init);
+          if (usageUnavailable) return usageResponse();
 
-          const response = await originalFetch(resource, init);
-          if (!isLiveRequest) {
+          const startup = document.getElementById("train-startup");
+          const initial = firstRequest;
+          firstRequest = null;
+          try {
+            let response = await (initial ?? requestTrains(init));
+            let snapshot = await readSnapshot(response, startup);
+
+            // The Worker refreshes stale data in the background. Check once more
+            // before the next 10s poll, skipping only the browser's cached copy.
+            if (initial && snapshot?.mode === "stale" && positionsExpired(snapshot.trains)) {
+              await new Promise(resolve => setTimeout(resolve, 1200));
+              response = await requestTrains({ cache: "reload" });
+              snapshot = await readSnapshot(response, startup);
+            }
+
+            if (usageUnavailable) return usageResponse();
+            if (startup) {
+              if (!snapshot || positionsExpired(snapshot.trains)) {
+                startup.textContent = "Live train positions unavailable. Retrying…";
+              } else if (!snapshot.trains.length) {
+                startup.textContent = "No trains reported. Checking again…";
+              } else {
+                startup.remove();
+              }
+            }
             return response;
+          } catch (error) {
+            if (startup) startup.textContent = "Live train positions unavailable. Retrying…";
+            throw error;
           }
-
-          const text = await response.clone().text().catch(() => "");
-          if (isUsageExhaustedMessage(text)) {
-            markUsageUnavailable();
-            return usageResponse();
-          }
-
-          return response;
         };
       })();
     </script>
-    <script type="module" crossorigin src="/assets/cta-l-live-art/index-zoom-gestures.js"></script>
+    <script id="train-app" type="module" crossorigin src="/assets/cta-l-live-art/index-zoom-gestures.js"></script>
+    <link rel="preload" href="/assets/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/fonts.css">
     <link rel="stylesheet" crossorigin href="/assets/cta-l-live-art/index-DD-OmGjU.css">
     <style>
       :root {
@@ -103,6 +134,44 @@
 
       .train-canvas {
         overscroll-behavior: contain;
+      }
+
+      #train-startup {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: 600;
+        pointer-events: none;
+      }
+
+      #train-startup::before {
+        content: "";
+        width: 0.75rem;
+        height: 0.75rem;
+        background: #00a65a;
+        box-shadow: -2rem 0 #e71d32, -1rem 0 #00a1de, 1rem 0 #f9461c, 2rem 0 #f9e300;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        #train-startup:not(.load-failed)::before {
+          animation: train-pulse 900ms ease-in-out infinite alternate;
+        }
+      }
+
+      @keyframes train-pulse {
+        to { opacity: 0.4; }
+      }
+
+      body.cta-usage-unavailable #train-startup,
+      body:has(.visual-stage.is-paused) #train-startup {
+        display: none;
       }
 
       h1,
@@ -273,6 +342,7 @@
   data-privacy-url="/privacy/"></script>
   </head>
   <body>
+    <div id="train-startup" role="status">Loading live train positions…</div>
     <div class="pause-banner usage-banner" role="status" aria-live="polite">
       Page unavailable due to higher usage than expected. Try again the next day.
     </div>
@@ -280,6 +350,11 @@
     <script>
       (() => {
         const root = document.getElementById("root");
+        document.getElementById("train-app").addEventListener("error", () => {
+          const startup = document.getElementById("train-startup");
+          startup.classList.add("load-failed");
+          startup.textContent = "Couldn’t load the artwork. Reload the page to try again.";
+        });
 
         const addSettingsExplanation = () => {
           const panel = document.querySelector("#settings-panel");
